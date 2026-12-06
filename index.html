@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>marcleon</title>
+  <meta name="description" content="marcleon's homepage — about me, GitHub repos, links and a guestbook.">
+  <meta property="og:title" content="marcleon">
+  <meta property="og:description" content="marcleon's homepage — about me, GitHub repos, links and a guestbook.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#008080">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/vendor/98.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script defer src="js/desktop.js"></script>
+  <script defer src="js/repos.js"></script>
+  <script defer src="js/guestbook.js"></script>
+</head>
+<body>
+  <main class="desktop" id="desktop">
+    <h1 class="visually-hidden">marcleon</h1>
+
+    <!-- Desktop icons: double-click (or tap on phones) to open a window -->
+    <nav class="desktop-icons" aria-label="Desktop">
+      <a class="desktop-icon" href="#about" data-open="about">
+        <img src="assets/icons/computer.svg" alt="" width="32" height="32">
+        <span>About Me</span>
+      </a>
+      <a class="desktop-icon" href="#repos" data-open="welcome" data-target="repos">
+        <img src="assets/icons/folder.svg" alt="" width="32" height="32">
+        <span>Repos</span>
+      </a>
+      <a class="desktop-icon" href="#guestbook" data-open="guestbook">
+        <img src="assets/icons/book.svg" alt="" width="32" height="32">
+        <span>Guestbook</span>
+      </a>
+    </nav>
+
+    <!-- About Me: the profile card -->
+    <section class="window" id="about" data-win="about" data-icon="assets/icons/computer.svg"
+             data-x="110" data-y="16" data-w="250" aria-labelledby="about-title">
+      <div class="title-bar">
+        <h2 class="title-bar-text" id="about-title">About Me</h2>
+        <div class="title-bar-controls">
+          <button type="button" aria-label="Minimize"></button>
+          <button type="button" aria-label="Close"></button>
+        </div>
+      </div>
+      <div class="window-body">
+        <div class="avatar field-border">
+          <img src="https://github.com/marcleon07.png?size=192" alt="Profile picture" width="96" height="96"
+               onerror="this.onerror=null;this.src='assets/avatar.svg'">
+        </div>
+        <p class="profile-name">marcleon</p>
+        <p class="profile-bio">just some guy on the internet.</p>
+
+        <fieldset>
+          <legend>Links</legend>
+          <ul class="link-list">
+            <li><a href="https://github.com/marcleon07" target="_blank" rel="noopener"><img src="assets/icons/code.svg" alt="" width="16" height="16">GitHub</a></li>
+            <li><a href="https://www.youtube.com/channel/UCRfwUWxYM5aJ_HtzYnPSfmQ" target="_blank" rel="noopener"><img src="assets/icons/video.svg" alt="" width="16" height="16">YouTube</a></li>
+            <li><a href="https://www.twitch.tv/marcleon" target="_blank" rel="noopener"><img src="assets/icons/camera.svg" alt="" width="16" height="16">Twitch</a></li>
+            <li><a href="https://steamcommunity.com/id/sexymarcleon/" target="_blank" rel="noopener"><img src="assets/icons/gamepad.svg" alt="" width="16" height="16">Steam</a></li>
+            <li><a href="https://open.spotify.com/user/31imuhsjnfjbzbpwulop5dt3ezbm" target="_blank" rel="noopener"><img src="assets/icons/music.svg" alt="" width="16" height="16">Spotify</a></li>
+            <li><a href="https://x.com/marcleon420" target="_blank" rel="noopener"><img src="assets/icons/bubble.svg" alt="" width="16" height="16">Twitter</a></li>
+          </ul>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Welcome: the main content window -->
+    <section class="window window--main" id="welcome" data-win="welcome" data-icon="assets/icons/globe.svg"
+             data-x="380" data-y="16" data-w="600" aria-labelledby="welcome-title">
+      <div class="title-bar">
+        <h2 class="title-bar-text" id="welcome-title">Welcome</h2>
+        <div class="title-bar-controls">
+          <button type="button" aria-label="Minimize"></button>
+          <button type="button" aria-label="Maximize"></button>
+          <button type="button" aria-label="Close"></button>
+        </div>
+      </div>
+      <nav class="menubar" aria-label="Site">
+        <a href="#about" data-open="about"><u>A</u>bout</a>
+        <a href="#repos" data-open="welcome" data-target="repos"><u>R</u>epos</a>
+        <a href="#guestbook" data-open="guestbook"><u>G</u>uestbook</a>
+      </nav>
+      <div class="window-body">
+        <h3 class="welcome-heading">Welcome!</h3>
+        <p>Hey, I dont know what 2 write so look at my stuff.</p>
+        <p>thanks for visting.</p>
+
+        <h3 id="repos">Repos</h3>
+        <p>My public repositories on GitHub:</p>
+        <div class="sunken-panel repos" data-github-user="marcleon07" data-hide="SexyClient, PiracyBlocker">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Description</th>
+                <th scope="col" class="col-lang">Language</th>
+                <th scope="col" class="col-date">Modified</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="repos-message">
+                <td colspan="4"><a href="https://github.com/marcleon07?tab=repositories" target="_blank" rel="noopener">See my repos on GitHub</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="status-bar">
+        <p class="status-bar-field repos-count">&nbsp;</p>
+        <p class="status-bar-field">Copyright © 2026 marcleon</p>
+      </div>
+    </section>
+
+    <!-- Guestbook: comments stored as GitHub Discussions via giscus, closed at start -->
+    <section class="window" id="guestbook" data-win="guestbook" data-icon="assets/icons/book.svg" data-closed
+             data-x="240" data-y="50" data-w="560" aria-labelledby="guestbook-title">
+      <div class="title-bar">
+        <h2 class="title-bar-text" id="guestbook-title">Guestbook</h2>
+        <div class="title-bar-controls">
+          <button type="button" aria-label="Minimize"></button>
+          <button type="button" aria-label="Maximize"></button>
+          <button type="button" aria-label="Close"></button>
+        </div>
+      </div>
+      <div class="window-body">
+        <div class="dialog">
+          <img src="assets/icons/book.svg" alt="" width="32" height="32">
+          <p>Sign my guestbook! Leave a comment below. You'll need a GitHub account to post.</p>
+        </div>
+        <!--
+          giscus settings. Get data-repo-id and data-category-id from https://giscus.app
+          (pick this repo and the "Guestbook" category) and paste them in below.
+        -->
+        <div class="guestbook field-border"
+             data-repo="marcleon07/marcleon07.github.io"
+             data-repo-id=""
+             data-category="Guestbook"
+             data-category-id="">
+          <p class="guestbook-message">
+            <a href="https://github.com/marcleon07/marcleon07.github.io/discussions" target="_blank" rel="noopener">Open the guestbook on GitHub</a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Taskbar -->
+  <footer class="taskbar">
+    <button type="button" class="start-button" aria-expanded="false" aria-controls="start-menu">
+      <img src="assets/icons/start.svg" alt="" width="16" height="16">Start
+    </button>
+    <div class="taskbar-divider" aria-hidden="true"></div>
+    <div class="tasks" aria-label="Open windows"></div>
+    <div class="tray">
+      <time class="clock" aria-live="off"></time>
+    </div>
+  </footer>
+
+  <!-- Start menu -->
+  <div class="start-menu" id="start-menu" hidden>
+    <div class="start-banner" aria-hidden="true"><b>marc</b>leon</div>
+    <ul>
+      <li><a href="#about" data-open="about"><img src="assets/icons/computer.svg" alt="" width="24" height="24">About Me</a></li>
+      <li><a href="#repos" data-open="welcome" data-target="repos"><img src="assets/icons/folder.svg" alt="" width="24" height="24">Repos</a></li>
+      <li><a href="#guestbook" data-open="guestbook"><img src="assets/icons/book.svg" alt="" width="24" height="24">Guestbook</a></li>
+      <li class="menu-sep" role="separator"></li>
+      <li><a href="https://github.com/marcleon07" target="_blank" rel="noopener"><img src="assets/icons/code.svg" alt="" width="24" height="24">GitHub</a></li>
+      <li><a href="https://www.youtube.com/channel/UCRfwUWxYM5aJ_HtzYnPSfmQ" target="_blank" rel="noopener"><img src="assets/icons/video.svg" alt="" width="24" height="24">YouTube</a></li>
+      <li><a href="https://www.twitch.tv/marcleon" target="_blank" rel="noopener"><img src="assets/icons/camera.svg" alt="" width="24" height="24">Twitch</a></li>
+      <li><a href="https://steamcommunity.com/id/sexymarcleon/" target="_blank" rel="noopener"><img src="assets/icons/gamepad.svg" alt="" width="24" height="24">Steam</a></li>
+      <li><a href="https://open.spotify.com/user/31imuhsjnfjbzbpwulop5dt3ezbm" target="_blank" rel="noopener"><img src="assets/icons/music.svg" alt="" width="24" height="24">Spotify</a></li>
+      <li><a href="https://x.com/marcleon420" target="_blank" rel="noopener"><img src="assets/icons/bubble.svg" alt="" width="24" height="24">Twitter</a></li>
+      <li class="menu-sep" role="separator"></li>
+      <li><button type="button" class="shutdown-button"><img src="assets/icons/shutdown.svg" alt="" width="24" height="24">Shut Down...</button></li>
+    </ul>
+  </div>
+
+  <div class="shutdown-screen" hidden tabindex="-1">
+    <p>It's now safe to close this tab.</p>
+    <p class="shutdown-hint">(click anywhere to turn it back on)</p>
+  </div>
+</body>
+</html>
