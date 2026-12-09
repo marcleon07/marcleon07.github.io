@@ -398,3 +398,136 @@ tr:hover .empty { color: var(--light); }
 }
 .guestbook-message { margin: 0; color: var(--shadow); }
 .guestbook .giscus, .guestbook .giscus-frame { width: 100%; border: 0; }
+
+/* ---------- Window zoom effect ---------- */
+
+.zoom-rect {
+  position: fixed;
+  z-index: 1500;
+  pointer-events: none;
+  border: 2px solid var(--face);
+  outline: 1px solid #000;
+}
+
+/* ---------- Boot screen ---------- */
+
+.booting body { background: #000; }
+.booting .desktop,
+.booting .taskbar { visibility: hidden; }
+
+.boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  padding: 24px;
+  overflow: hidden;
+  background: #000;
+  color: #c0c0c0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 14px;
+  line-height: 1.35;
+  -webkit-font-smoothing: auto;
+  cursor: default;
+}
+.boot-screen pre {
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  white-space: pre-wrap;
+}
+.boot-screen .boot-skip {
+  position: absolute;
+  left: 24px; right: 24px; bottom: 16px;
+  margin: 0;
+  color: var(--shadow);
+  font-size: 12px;
+}
+.boot-screen.fade { opacity: 0; transition: opacity .3s; }
+
+/* ---------- Right-click menu ---------- */
+
+.context-menu {
+  position: fixed;
+  z-index: 1002;
+  display: flex;
+  flex-direction: column;
+  min-width: 170px;
+  padding: 3px;
+  background: var(--face);
+  box-shadow: var(--window);
+}
+.context-menu[hidden] { display: none; }
+.context-menu button {
+  min-width: 0;
+  min-height: 0;
+  padding: 4px 24px 4px 18px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: #000;
+  text-align: left;
+  outline: none;
+}
+.context-menu button:not(:disabled):active { box-shadow: none; text-shadow: none; padding: 4px 24px 4px 18px; }
+.context-menu button:hover,
+.context-menu button:focus-visible { background: var(--navy); color: #fff; }
+.context-menu button[data-action="properties"] { font-weight: bold; }
+
+/* ---------- Display Properties ---------- */
+
+.monitor-preview { width: 150px; margin: 2px auto 10px; }
+.monitor-screen {
+  height: 96px;
+  padding: 0;
+  border: 10px solid var(--face);
+  box-shadow: 0 0 0 1px var(--dark), inset 1px 1px var(--shadow), inset -1px -1px #fff;
+  background: var(--preview, var(--desktop));
+  position: relative;
+}
+.monitor-window {
+  position: absolute;
+  left: 22px; top: 16px;
+  width: 70px; height: 44px;
+  background: linear-gradient(var(--navy) 0 7px, var(--face) 7px);
+  box-shadow: 0 0 0 1px var(--dark);
+}
+.monitor-stand {
+  width: 60px;
+  height: 8px;
+  margin: 0 auto;
+  background: var(--face);
+  box-shadow: inset -1px -1px var(--dark), inset 1px 1px #fff;
+}
+
+#display fieldset { margin-bottom: 8px; }
+.wallpaper-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+}
+.wallpaper-options .field-row { margin: 0; }
+.swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 4px;
+  vertical-align: -2px;
+  box-shadow: 0 0 0 1px #000;
+}
+.ss-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.ss-note { margin: 2px 0 0; color: var(--shadow); }
+.dialog-buttons { display: flex; justify-content: flex-end; gap: 6px; }
+
+/* ---------- Screen saver ---------- */
+
+.screensaver {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  background: #000;
+  cursor: none;
+}
+.screensaver canvas { display: block; width: 100%; height: 100%; }

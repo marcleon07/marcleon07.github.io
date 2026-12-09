@@ -8,13 +8,35 @@
   <meta property="og:title" content="marcleon">
   <meta property="og:description" content="marcleon's homepage — about me, GitHub repos, links and a guestbook.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://marcleon07.github.io/">
+  <meta property="og:image" content="https://marcleon07.github.io/assets/og-image.jpg">
+  <meta property="og:image:width" content="800">
+  <meta property="og:image:height" content="420">
+  <meta property="og:image:alt" content="marcleon's homepage: a 90s-style desktop with About Me and Welcome windows">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://marcleon07.github.io/assets/og-image.jpg">
+  <link rel="canonical" href="https://marcleon07.github.io/">
   <meta name="theme-color" content="#008080">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>
+    // Runs before the first paint: saved wallpaper colour, and the boot screen once per visit.
+    (function () {
+      var d = document.documentElement;
+      try {
+        var c = localStorage.getItem('marcleon:wallpaper');
+        if (c && /^#[0-9a-f]{6}$/i.test(c)) d.style.setProperty('--desktop', c);
+        if (!sessionStorage.getItem('marcleon:booted')) d.classList.add('booting');
+      } catch (e) { /* storage blocked: no boot screen, default wallpaper */ }
+      // Never leave the page hidden if the boot script can't run.
+      setTimeout(function () { d.classList.remove('booting'); }, 5000);
+    })();
+  </script>
   <link rel="stylesheet" href="css/vendor/98.css">
   <link rel="stylesheet" href="css/site.css">
   <script defer src="js/desktop.js"></script>
   <script defer src="js/repos.js"></script>
   <script defer src="js/guestbook.js"></script>
+  <script defer src="js/fun.js"></script>
 </head>
 <body>
   <main class="desktop" id="desktop">
@@ -87,7 +109,7 @@
       <div class="window-body">
         <h3 class="welcome-heading">Welcome!</h3>
         <p>Hey, I dont know what 2 write so look at my stuff.</p>
-        <p>thanks for visting.</p>
+        <p>thanks for visiting.</p>
 
         <h3 id="repos">Repos</h3>
         <p>My public repositories on GitHub:</p>
@@ -146,6 +168,51 @@
         </div>
       </div>
     </section>
+
+    <!-- Display Properties: wallpaper and screen saver. Closed at start, and needs JavaScript. -->
+    <section class="window" id="display" data-win="display" data-icon="assets/icons/display.svg" data-closed hidden
+             data-x="420" data-y="40" data-w="330" aria-labelledby="display-title">
+      <div class="title-bar">
+        <h2 class="title-bar-text" id="display-title">Display Properties</h2>
+        <div class="title-bar-controls">
+          <button type="button" aria-label="Close"></button>
+        </div>
+      </div>
+      <div class="window-body">
+        <div class="monitor-preview" aria-hidden="true">
+          <div class="monitor-screen"><div class="monitor-window"></div></div>
+          <div class="monitor-stand"></div>
+        </div>
+        <fieldset>
+          <legend>Wallpaper</legend>
+          <div class="wallpaper-options"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Screen Saver</legend>
+          <div class="ss-row">
+            <select id="ss-type" aria-label="Screen saver">
+              <option value="icons">Flying Icons</option>
+              <option value="stars">Starfield</option>
+              <option value="none">(None)</option>
+            </select>
+            <button type="button" class="ss-preview">Preview</button>
+          </div>
+          <div class="ss-row">
+            <label for="ss-wait">Wait:</label>
+            <select id="ss-wait">
+              <option value="1">1 minute</option>
+              <option value="2">2 minutes</option>
+              <option value="5">5 minutes</option>
+              <option value="10">10 minutes</option>
+            </select>
+          </div>
+          <p class="ss-note">Screen savers only start by themselves on bigger screens.</p>
+        </fieldset>
+        <div class="dialog-buttons">
+          <button type="button" class="display-ok">OK</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Taskbar -->
@@ -167,6 +234,7 @@
       <li><a href="#about" data-open="about"><img src="assets/icons/computer.svg" alt="" width="24" height="24">About Me</a></li>
       <li><a href="#repos" data-open="welcome" data-target="repos"><img src="assets/icons/folder.svg" alt="" width="24" height="24">Repos</a></li>
       <li><a href="#guestbook" data-open="guestbook"><img src="assets/icons/book.svg" alt="" width="24" height="24">Guestbook</a></li>
+      <li><a href="#display" data-open="display"><img src="assets/icons/display.svg" alt="" width="24" height="24">Settings</a></li>
       <li class="menu-sep" role="separator"></li>
       <li><a href="https://github.com/marcleon07" target="_blank" rel="noopener"><img src="assets/icons/code.svg" alt="" width="24" height="24">GitHub</a></li>
       <li><a href="https://www.youtube.com/channel/UCRfwUWxYM5aJ_HtzYnPSfmQ" target="_blank" rel="noopener"><img src="assets/icons/video.svg" alt="" width="24" height="24">YouTube</a></li>
@@ -177,6 +245,16 @@
       <li class="menu-sep" role="separator"></li>
       <li><button type="button" class="shutdown-button"><img src="assets/icons/shutdown.svg" alt="" width="24" height="24">Shut Down...</button></li>
     </ul>
+  </div>
+
+  <!-- Right-click menu for the desktop background -->
+  <div class="context-menu" id="context-menu" role="menu" aria-label="Desktop" hidden>
+    <button type="button" role="menuitem" data-action="arrange">Arrange Windows</button>
+    <button type="button" role="menuitem" data-action="refresh">Refresh</button>
+    <div class="menu-sep" role="separator"></div>
+    <button type="button" role="menuitem" data-action="screensaver">Start Screen Saver</button>
+    <div class="menu-sep" role="separator"></div>
+    <button type="button" role="menuitem" data-action="properties">Properties</button>
   </div>
 
   <div class="shutdown-screen" hidden tabindex="-1">

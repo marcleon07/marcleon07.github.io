@@ -13,13 +13,48 @@
   const shutdownScreen = document.querySelector('.shutdown-screen');
   const wide = window.matchMedia('(min-width: 768px)');
   const coarse = window.matchMedia('(pointer: coarse)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /** id -> { el, btn, state: 'open' | 'minimized' | 'closed', placed } */
   const wins = new Map();
   let active = null;
   let zTop = 10;
 
+  // Where visitors last dragged each window, kept in this browser only.
+  const POS_KEY = 'marcleon:window-positions';
+  let savedPos = {};
+  try {
+    savedPos = JSON.parse(localStorage.getItem(POS_KEY)) || {};
+  } catch {
+    savedPos = {};
+  }
+
+  function savePos(w) {
+    const x = parseFloat(w.el.style.getPropertyValue('--x'));
+    const y = parseFloat(w.el.style.getPropertyValue('--y'));
+    if (Number.isNaN(x) || Number.isNaN(y)) return;
+    savedPos[w.el.dataset.win] = { x: Math.round(x), y: Math.round(y) };
+    try {
+      localStorage.setItem(POS_KEY, JSON.stringify(savedPos));
+    } catch {
+      /* storage blocked: positions just won't be remembered */
+    }
+  }
+
   // ---------- Windows ----------
+
+  // The 90s "zoom" effect: an outline that flies between a taskbar button and its window.
+  function zoomRect(from, to) {
+    if (!wide.matches || reducedMotion.matches || !from || !to || !from.width || !to.width) return;
+    if (typeof Element.prototype.animate !== 'function') return;
+    const r = document.createElement('div');
+    r.className = 'zoom-rect';
+    document.body.append(r);
+    const frame = (b) => ({ left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' });
+    const anim = r.animate([frame(from), frame(to)], { duration: 180, easing: 'ease-out' });
+    anim.onfinish = () => r.remove();
+    anim.oncancel = () => r.remove();
+  }
 
   function makeTaskButton(el) {
     const btn = document.createElement('button');
@@ -42,9 +77,12 @@
     const { el } = w;
     const dw = desktop.clientWidth;
     const dh = desktop.clientHeight;
+    const saved = savedPos[el.dataset.win];
     const width = Math.min(Number(el.dataset.w) || 400, dw - 16);
-    const x = Math.max(8, Math.min(Number(el.dataset.x) || 110, dw - width - 8));
-    const y = Math.max(8, Math.min(Number(el.dataset.y) || 16, dh - 120));
+    const x0 = saved && Number.isFinite(saved.x) ? saved.x : Number(el.dataset.x) || 110;
+    const y0 = saved && Number.isFinite(saved.y) ? saved.y : Number(el.dataset.y) || 16;
+    const x = Math.max(8, Math.min(x0, dw - width - 8));
+    const y = Math.max(8, Math.min(y0, dh - 120));
     el.style.setProperty('--w', width + 'px');
     el.style.setProperty('--x', x + 'px');
     el.style.setProperty('--y', y + 'px');
@@ -80,11 +118,13 @@
   function openWin(id, targetId) {
     const w = wins.get(id);
     if (!w) return;
+    const wasHidden = w.state !== 'open';
     if (w.state === 'closed') tasks.append(w.btn);
     w.state = 'open';
     w.el.hidden = false;
     if (!w.placed) place(w);
     focusWin(id);
+    if (wasHidden) zoomRect(w.btn.getBoundingClientRect(), w.el.getBoundingClientRect());
     w.el.dispatchEvent(new CustomEvent('win:open'));
 
     const target = targetId ? document.getElementById(targetId) : null;
@@ -100,6 +140,7 @@
   function minimizeWin(id) {
     const w = wins.get(id);
     if (!w || w.state !== 'open') return;
+    zoomRect(w.el.getBoundingClientRect(), w.btn.getBoundingClientRect());
     w.state = 'minimized';
     w.el.hidden = true;
     w.btn.setAttribute('aria-pressed', 'false');
@@ -196,7 +237,10 @@
     });
 
     const end = (e) => {
-      if (drag && e.pointerId === drag.id) drag = null;
+      if (drag && e.pointerId === drag.id) {
+        drag = null;
+        savePos(w);
+      }
     };
     bar.addEventListener('pointerup', end);
     bar.addEventListener('pointercancel', end);
@@ -336,6 +380,26 @@
   }
   tick();
   setInterval(tick, 10000);
+
+  // ---------- Arrange: put every window back where it started ----------
+
+  function arrangeWindows() {
+    savedPos = {};
+    try {
+      localStorage.removeItem(POS_KEY);
+    } catch {
+      /* nothing saved */
+    }
+    for (const w of wins.values()) {
+      w.el.classList.remove('maximized');
+      setMaxLabel(w.el, false);
+      w.placed = false;
+      if (w.state === 'open') place(w);
+    }
+  }
+
+  // Small API for js/fun.js (context menu, Display Properties).
+  window.marcleonDesktop = { open: openWin, close: closeWin, arrange: arrangeWindows, closeStart };
 
   // ---------- Deep links: #about, #welcome, #repos ----------
 

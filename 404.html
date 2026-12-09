@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found · marcleon</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#008080">
+  <!-- Absolute paths: GitHub Pages serves this page for any missing URL, at any depth. -->
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/vendor/98.css">
+  <link rel="stylesheet" href="/css/site.css">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .error-window { width: min(420px, 100%); }
+    .error-body { display: flex; gap: 14px; align-items: flex-start; margin: 10px 4px 16px; }
+    .error-body img { flex: none; image-rendering: pixelated; }
+    .error-body p { margin: 0 0 6px; line-height: 1.4; }
+    .error-path { word-break: break-all; font-weight: bold; }
+    .error-buttons { display: flex; justify-content: center; gap: 6px; margin-bottom: 4px; }
+    .error-buttons form { margin: 0; }
+  </style>
+</head>
+<body>
+  <main class="window error-window" role="alertdialog" aria-labelledby="error-title" aria-describedby="error-text">
+    <div class="title-bar">
+      <h1 class="title-bar-text" id="error-title">Error</h1>
+      <div class="title-bar-controls">
+        <button type="button" aria-label="Close" onclick="location.href='/'"></button>
+      </div>
+    </div>
+    <div class="window-body">
+      <div class="error-body">
+        <img src="/assets/icons/error.svg" alt="" width="32" height="32">
+        <div id="error-text">
+          <p>Cannot find the file <span class="error-path">this page</span> (or one of its components).</p>
+          <p>Make sure the path and file name are correct, then try again.</p>
+        </div>
+      </div>
+      <div class="error-buttons">
+        <form action="/"><button type="submit" autofocus>OK</button></form>
+      </div>
+    </div>
+  </main>
+  <script>
+    // Show the address the visitor asked for, as plain text.
+    let path = location.pathname;
+    try { path = decodeURIComponent(path); } catch { /* keep it encoded */ }
+    document.querySelector('.error-path').textContent = '‘' + path + '’';
+  </script>
+</body>
+</html>
