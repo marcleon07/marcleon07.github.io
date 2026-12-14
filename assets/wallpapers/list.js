@@ -10,4 +10,9 @@
 window.MARCLEON_WALLPAPERS = [
   { file: 'camerafreze.PNG', name: 'Camera Freeze' },
   { file: 'derfinger.PNG', name: 'Der Finger' },
+  { file: '2cool.jpeg', name: "You're Too Cool" },
+  { file: 'chilling.jpeg', name: 'Chilling' },
+  { file: 'freshd.jpg', name: 'Fresh D' },
+  { file: 'matrixstyle.jpeg', name: 'Matrix Style' },
+  { file: 'raiden.jpeg', name: 'Raiden' },
 ];
