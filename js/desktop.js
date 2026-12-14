@@ -20,8 +20,10 @@
   let active = null;
   let zTop = 10;
 
-  // Where visitors last dragged each window, kept in this browser only.
+  // Where visitors last dragged each window, and how big they made it, kept in this browser only.
   const POS_KEY = 'marcleon:window-positions';
+  const MIN_W = 220;
+  const MIN_H = 120;
   let savedPos = {};
   try {
     savedPos = JSON.parse(localStorage.getItem(POS_KEY)) || {};
@@ -29,16 +31,37 @@
     savedPos = {};
   }
 
+  const px = (el, prop) => parseFloat(el.style.getPropertyValue(prop));
+
   function savePos(w) {
-    const x = parseFloat(w.el.style.getPropertyValue('--x'));
-    const y = parseFloat(w.el.style.getPropertyValue('--y'));
+    const x = px(w.el, '--x');
+    const y = px(w.el, '--y');
     if (Number.isNaN(x) || Number.isNaN(y)) return;
-    savedPos[w.el.dataset.win] = { x: Math.round(x), y: Math.round(y) };
+    const entry = { x: Math.round(x), y: Math.round(y) };
+    if (w.width) entry.w = Math.round(w.width);
+    if (w.height) entry.h = Math.round(w.height);
+    savedPos[w.el.dataset.win] = entry;
     try {
       localStorage.setItem(POS_KEY, JSON.stringify(savedPos));
     } catch {
       /* storage blocked: positions just won't be remembered */
     }
+  }
+
+  // Width the window wants: what the visitor resized it to, else its starting width.
+  const wantWidth = (w) => w.width || Number(w.el.dataset.w) || 400;
+
+  function applySize(w, dw, dh) {
+    const width = Math.max(Math.min(MIN_W, dw - 16), Math.min(wantWidth(w), dw - 16));
+    w.el.style.setProperty('--w', width + 'px');
+    if (w.height) {
+      w.el.style.setProperty('--h', Math.max(MIN_H, Math.min(w.height, dh - 16)) + 'px');
+      w.el.classList.add('sized');
+    } else {
+      w.el.style.removeProperty('--h');
+      w.el.classList.remove('sized');
+    }
+    return width;
   }
 
   // ---------- Windows ----------
@@ -78,12 +101,13 @@
     const dw = desktop.clientWidth;
     const dh = desktop.clientHeight;
     const saved = savedPos[el.dataset.win];
-    const width = Math.min(Number(el.dataset.w) || 400, dw - 16);
+    w.width = saved && Number.isFinite(saved.w) ? saved.w : 0;
+    w.height = saved && Number.isFinite(saved.h) ? saved.h : 0;
+    const width = applySize(w, dw, dh);
     const x0 = saved && Number.isFinite(saved.x) ? saved.x : Number(el.dataset.x) || 110;
     const y0 = saved && Number.isFinite(saved.y) ? saved.y : Number(el.dataset.y) || 16;
     const x = Math.max(8, Math.min(x0, dw - width - 8));
     const y = Math.max(8, Math.min(y0, dh - 120));
-    el.style.setProperty('--w', width + 'px');
     el.style.setProperty('--x', x + 'px');
     el.style.setProperty('--y', y + 'px');
     w.placed = true;
@@ -156,6 +180,7 @@
     setMaxLabel(w.el, false);
     w.btn.remove();
     focusTopmost();
+    w.el.dispatchEvent(new CustomEvent('win:close'));
   }
 
   function setMaxLabel(el, maximized) {
@@ -173,7 +198,7 @@
 
   document.querySelectorAll('.window[data-win]').forEach((el) => {
     const id = el.dataset.win;
-    const w = { el, btn: makeTaskButton(el), state: 'open', placed: false };
+    const w = { el, btn: makeTaskButton(el), state: 'open', placed: false, width: 0, height: 0 };
     wins.set(id, w);
 
     if (el.hasAttribute('data-closed')) {
@@ -207,6 +232,7 @@
       if (!e.target.closest('.title-bar-controls')) toggleMax(id);
     });
     makeDraggable(w, bar);
+    if (!el.hasAttribute('data-fixed-size')) makeResizable(w);
   });
 
   // Start with "Welcome" focused.
@@ -246,6 +272,59 @@
     bar.addEventListener('pointercancel', end);
   }
 
+  // ---------- Resizing: drag the right edge, bottom edge or the corner grip ----------
+
+  function makeResizable(w) {
+    const { el } = w;
+    for (const dir of ['e', 's', 'se']) {
+      const h = document.createElement('div');
+      h.className = `resize-handle resize-${dir}`;
+      h.setAttribute('aria-hidden', 'true');
+      el.append(h);
+
+      let drag = null;
+      h.addEventListener('pointerdown', (e) => {
+        if (!wide.matches || e.button !== 0 || el.classList.contains('maximized')) return;
+        const r = el.getBoundingClientRect();
+        drag = { x: e.clientX, y: e.clientY, w: r.width, h: r.height, id: e.pointerId };
+        h.setPointerCapture(e.pointerId);
+        focusWin(el.dataset.win);
+        document.documentElement.classList.add(`resizing-${dir}`);
+        e.preventDefault();
+      });
+
+      h.addEventListener('pointermove', (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const d = desktop.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        if (dir !== 's') {
+          const maxW = d.right - r.left - 2;
+          w.width = Math.max(MIN_W, Math.min(drag.w + e.clientX - drag.x, maxW));
+        }
+        if (dir !== 'e') {
+          const maxH = d.bottom - r.top - 2;
+          w.height = Math.max(MIN_H, Math.min(drag.h + e.clientY - drag.y, maxH));
+        }
+        el.style.setProperty('--w', wantWidth(w) + 'px');
+        if (w.height) {
+          el.style.setProperty('--h', w.height + 'px');
+          el.classList.add('sized');
+        }
+        el.dispatchEvent(new CustomEvent('win:resize'));
+      });
+
+      const end = (e) => {
+        if (drag && e.pointerId === drag.id) {
+          drag = null;
+          document.documentElement.classList.remove(`resizing-${dir}`);
+          savePos(w);
+        }
+      };
+      h.addEventListener('pointerup', end);
+      h.addEventListener('pointercancel', end);
+    }
+  }
+
   // Keep windows reachable when the browser is resized.
   window.addEventListener('resize', () => {
     if (!wide.matches) return;
@@ -254,8 +333,7 @@
       if (!w.placed) continue;
       const x = parseFloat(w.el.style.getPropertyValue('--x')) || 0;
       const y = parseFloat(w.el.style.getPropertyValue('--y')) || 0;
-      const width = Math.min(Number(w.el.dataset.w) || 400, d.width - 16);
-      w.el.style.setProperty('--w', width + 'px');
+      const width = applySize(w, d.width, d.height);
       w.el.style.setProperty('--x', Math.max(8, Math.min(x, d.width - width - 8)) + 'px');
       w.el.style.setProperty('--y', Math.max(8, Math.min(y, d.height - 120)) + 'px');
     }
@@ -398,8 +476,16 @@
     }
   }
 
-  // Small API for js/fun.js (context menu, Display Properties).
-  window.marcleonDesktop = { open: openWin, close: closeWin, arrange: arrangeWindows, closeStart };
+  // Small API for the other scripts (context menu, Display Properties, Command Prompt...).
+  window.marcleonDesktop = {
+    open: openWin,
+    close: closeWin,
+    minimize: minimizeWin,
+    arrange: arrangeWindows,
+    closeStart,
+    shutdown: () => document.querySelector('.shutdown-button').click(),
+    windows: () => [...wins.keys()],
+  };
 
   // ---------- Deep links: #about, #welcome, #repos ----------
 

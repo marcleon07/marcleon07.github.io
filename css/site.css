@@ -23,7 +23,8 @@ html, body { margin: 0; }
 
 body {
   min-height: 100vh;
-  background: var(--desktop);
+  /* Wallpaper image (set by js/wallpaper.js) over the background colour */
+  background: var(--wallpaper, none) center / var(--wallpaper-size, cover) var(--wallpaper-repeat, no-repeat) fixed var(--desktop);
   color: #000;
   font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
   font-size: 11px;
@@ -72,6 +73,9 @@ a:visited { color: #800080; }
 .desktop-icon.selected span { background: var(--navy); }
 .desktop-icon.selected img { filter: sepia(1) hue-rotate(185deg) saturate(6) brightness(.7); }
 .desktop-icon:focus-visible span { outline: 1px dotted #fff; }
+/* Keep labels readable on top of a picture */
+.has-wallpaper .desktop-icon span { text-shadow: 1px 1px 0 #000, 0 0 2px #000; }
+.has-wallpaper .desktop-icon.selected span { text-shadow: none; }
 
 /* ---------- Windows ---------- */
 
@@ -209,6 +213,36 @@ tr:hover .empty { color: var(--light); }
     max-height: none;
   }
   .js .window.maximized .repos { max-height: none; }
+
+  /* Resized by the visitor */
+  .js .window.sized { height: var(--h); }
+  .js .window.sized .repos { max-height: none; }
+
+  /* Resize handles: right edge, bottom edge, and the ridged corner grip */
+  .js .resize-handle { position: absolute; z-index: 1; touch-action: none; }
+  .js .resize-e { top: 0; right: -3px; bottom: 12px; width: 7px; cursor: ew-resize; }
+  .js .resize-s { left: 0; right: 12px; bottom: -3px; height: 7px; cursor: ns-resize; }
+  .js .resize-se {
+    right: 2px; bottom: 2px;
+    width: 13px; height: 13px;
+    cursor: nwse-resize;
+    background:
+      linear-gradient(135deg, transparent 0 46%, #fff 46% 54%, var(--shadow) 54% 66%, transparent 66%) 0 0 / 13px 13px,
+      linear-gradient(135deg, transparent 0 64%, #fff 64% 70%, var(--shadow) 70% 80%, transparent 80%) 0 0 / 13px 13px,
+      linear-gradient(135deg, transparent 0 82%, #fff 82% 86%, var(--shadow) 86% 94%, transparent 94%) 0 0 / 13px 13px;
+  }
+  .js .window.maximized .resize-handle { display: none; }
+
+  /* While resizing, keep the cursor and stop iframes (giscus, Spotify) from eating the pointer */
+  .resizing-e, .resizing-e * { cursor: ew-resize !important; }
+  .resizing-s, .resizing-s * { cursor: ns-resize !important; }
+  .resizing-se, .resizing-se * { cursor: nwse-resize !important; }
+  :is(.resizing-e, .resizing-s, .resizing-se) iframe { pointer-events: none; }
+}
+
+.resize-handle { display: none; }
+@media (min-width: 768px) {
+  .js .resize-handle { display: block; }
 }
 
 /* On phones, windows stay in a stack, so hide Maximize there */
@@ -484,7 +518,7 @@ tr:hover .empty { color: var(--light); }
   padding: 0;
   border: 10px solid var(--face);
   box-shadow: 0 0 0 1px var(--dark), inset 1px 1px var(--shadow), inset -1px -1px #fff;
-  background: var(--preview, var(--desktop));
+  background: var(--preview-image, none) center / var(--preview-size, cover) var(--preview-repeat, no-repeat) var(--preview, var(--desktop));
   position: relative;
 }
 .monitor-window {
@@ -531,3 +565,105 @@ tr:hover .empty { color: var(--light); }
   cursor: none;
 }
 .screensaver canvas { display: block; width: 100%; height: 100%; }
+
+/* ---------- Things that need JavaScript ---------- */
+
+html:not(.js) .js-only { display: none; }
+
+/* ---------- Command Prompt ---------- */
+
+.window-body.prompt-body {
+  margin: 2px 3px 3px;
+  display: flex;
+  flex-direction: column;
+}
+.prompt-screen {
+  height: 300px;
+  padding: 6px 8px;
+  overflow: auto;
+  background: var(--prompt-bg, #000);
+  color: var(--prompt-fg, #c0c0c0);
+  box-shadow: inset -1px -1px #fff, inset 1px 1px var(--shadow), inset -2px -2px var(--light), inset 2px 2px var(--dark);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 14px;
+  line-height: 1.3;
+  -webkit-font-smoothing: auto;
+  cursor: text;
+}
+.prompt-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.prompt-text a, .prompt-text a:visited { color: inherit; }
+.prompt-line { display: flex; align-items: baseline; margin: 0; }
+.prompt-screen .prompt-ps { display: inline; flex: none; white-space: pre; color: inherit; font: inherit; margin: 0; }
+.prompt-screen .prompt-input {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: inherit;
+  caret-color: currentColor;
+  font: inherit;
+  outline: none;
+  -webkit-font-smoothing: auto;
+}
+.prompt-screen ::selection { background: var(--prompt-fg, #c0c0c0); color: var(--prompt-bg, #000); }
+
+@media (min-width: 768px) {
+  /* Fill the window when it's been resized or maximized */
+  .js .window:is(.sized, .maximized) .prompt-screen { height: auto; flex: 1 1 auto; min-height: 0; }
+  .js .window:is(.sized, .maximized) > .prompt-body { overflow: hidden; }
+}
+
+/* ---------- Media Player ---------- */
+
+.player-lcd {
+  padding: 6px 8px 4px;
+  background: #000;
+  color: #00e000;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+  font-weight: bold;
+  line-height: 1.2;
+  -webkit-font-smoothing: auto;
+  box-shadow: inset -1px -1px #fff, inset 1px 1px var(--shadow), inset -2px -2px var(--light), inset 2px 2px var(--dark);
+}
+.player-marquee { overflow: hidden; white-space: nowrap; }
+.player-marquee span { display: inline-block; }
+/* Scrolls only while music plays */
+.player.is-playing .player-marquee span { padding-left: 100%; animation: player-marquee 12s linear infinite; }
+@keyframes player-marquee { to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .player-marquee span { padding-left: 0; animation: none !important; }
+}
+.player-lcd-row { display: flex; justify-content: space-between; margin: 3px 0 4px; color: #00b000; font-size: 12px; }
+.player-viz { display: block; width: 100%; height: 34px; image-rendering: pixelated; }
+
+.player-controls { display: flex; align-items: center; gap: 4px; margin: 6px 0; }
+.player-controls button { min-width: 30px; width: 30px; height: 23px; padding: 0; display: grid; place-items: center; }
+.player-controls button:disabled span { opacity: .45; }
+.glyph-play { width: 0; height: 0; border-left: 7px solid #000; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.glyph-pause { width: 8px; height: 9px; border-left: 3px solid #000; border-right: 3px solid #000; }
+.glyph-stop { width: 8px; height: 8px; background: #000; }
+.player-seek { flex: 1; height: 14px; padding: 2px; }
+.player-seek.enabled { cursor: pointer; }
+.player-seek-fill { width: 0; height: 100%; background: var(--navy); }
+
+.player-message { margin: 4px 0 6px; color: var(--shadow); }
+.player-message[hidden] { display: none; }
+.player-embed iframe { display: block; width: 100%; border: 0; border-radius: 12px; }
+
+/* ---------- Tray: "now playing" ---------- */
+
+.taskbar .tray-music {
+  height: 18px;
+  padding: 0 3px;
+  margin-right: 6px;
+  background: none;
+  box-shadow: none;
+}
+.taskbar .tray-music:not(:disabled):active { padding: 0 3px; }
+.taskbar .tray-music[hidden] { display: none; }
+.tray-music img { image-rendering: pixelated; }

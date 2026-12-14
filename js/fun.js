@@ -128,19 +128,16 @@
     ['Gray', '#808080'],
   ];
   const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const wp = window.marcleonWallpaper; // from js/wallpaper.js
 
   function currentWallpaper() {
     return (getComputedStyle(root).getPropertyValue('--desktop').trim() || '#008080').toLowerCase();
   }
 
   function setWallpaper(color) {
-    root.style.setProperty('--desktop', color);
+    if (wp) wp.setColor(color);
+    else root.style.setProperty('--desktop', color);
     if (themeMeta) themeMeta.content = color;
-    try {
-      localStorage.setItem('marcleon:wallpaper', color); // read raw by the script in <head>
-    } catch {
-      /* not remembered */
-    }
   }
 
   if (themeMeta) themeMeta.content = currentWallpaper();
@@ -329,6 +326,44 @@
       options.append(row);
     });
     screenEl.style.setProperty('--preview', now);
+
+    // Wallpaper image: random each visit, none, or one fixed picture.
+    const imageSel = display.querySelector('#wp-image');
+    const shuffle = display.querySelector('.wp-shuffle');
+    const showPreviewImage = () => {
+      const cur = wp && wp.current();
+      screenEl.style.setProperty('--preview-image', wp ? wp.url(cur) : 'none');
+      // The preview screen is about 1/8 of a real one, so shrink tiles to match.
+      screenEl.style.setProperty('--preview-size', cur && cur.tile ? '16px auto' : 'cover');
+      screenEl.style.setProperty('--preview-repeat', cur && cur.tile ? 'repeat' : 'no-repeat');
+    };
+    if (wp) {
+      for (const entry of wp.list()) {
+        const opt = document.createElement('option');
+        opt.value = entry.file;
+        opt.textContent = entry.name;
+        imageSel.append(opt);
+      }
+      imageSel.value = wp.setting();
+      shuffle.disabled = wp.list().length < 2;
+      imageSel.addEventListener('change', () => {
+        wp.choose(imageSel.value);
+        showPreviewImage();
+      });
+      shuffle.addEventListener('click', () => {
+        wp.shuffle();
+        imageSel.value = 'random';
+        showPreviewImage();
+      });
+      // Other places (the Command Prompt) can change the wallpaper too.
+      window.addEventListener('marcleon:wallpaper', () => {
+        imageSel.value = wp.setting();
+        showPreviewImage();
+      });
+    } else {
+      imageSel.closest('fieldset').hidden = true;
+    }
+    showPreviewImage();
 
     typeSel.value = ss.type;
     waitSel.value = String(ss.wait);
