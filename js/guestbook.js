@@ -10,6 +10,21 @@
 
   let loaded = false;
 
+  // giscus colours to match the site theme (see js/fun.js).
+  const giscusTheme = () => {
+    const ui = document.documentElement.getAttribute('data-ui');
+    if (ui === 'vgui') return 'transparent_dark';
+    if (ui === 'midnight') return 'dark';
+    return 'light';
+  };
+
+  window.addEventListener('marcleon:theme', () => {
+    const frame = box.querySelector('iframe.giscus-frame');
+    if (frame && frame.contentWindow) {
+      frame.contentWindow.postMessage({ giscus: { setConfig: { theme: giscusTheme() } } }, 'https://giscus.app');
+    }
+  });
+
   function load() {
     if (loaded) return;
     loaded = true;
@@ -40,7 +55,7 @@
       'data-reactions-enabled': '1',
       'data-emit-metadata': '0',
       'data-input-position': 'top',
-      'data-theme': 'light',
+      'data-theme': giscusTheme(),
       'data-lang': 'en',
     }).forEach(([k, v]) => s.setAttribute(k, v));
 

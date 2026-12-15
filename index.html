@@ -19,12 +19,14 @@
   <meta name="theme-color" content="#008080">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script>
-    // Runs before the first paint: the boot screen, once per visit.
+    // Runs before the first paint: the saved theme, and the boot screen once per visit.
     (function () {
       var d = document.documentElement;
       try {
+        var t = localStorage.getItem('marcleon:theme');
+        if (/^(vgui|midnight|platinum)$/.test(t)) d.setAttribute('data-ui', t);
         if (!sessionStorage.getItem('marcleon:booted')) d.classList.add('booting');
-      } catch (e) { /* storage blocked: no boot screen */ }
+      } catch (e) { /* storage blocked: default theme, no boot screen */ }
       // Never leave the page hidden if the boot script can't run.
       setTimeout(function () { d.classList.remove('booting'); }, 5000);
     })();
@@ -33,7 +35,19 @@
   <script src="assets/wallpapers/list.js"></script>
   <script src="js/wallpaper.js"></script>
   <link rel="stylesheet" href="css/vendor/98.css">
+  <script>
+    // Themes built on another library get it here, right after 98.css, and only when that theme is on.
+    // Keep in step with THEME_LIBS in js/fun.js.
+    (function () {
+      // None right now; a theme would map to its file here, e.g. { name: 'css/vendor/lib.css' }.
+      var lib = {}[document.documentElement.getAttribute('data-ui')];
+      if (lib) document.write('<link rel="stylesheet" id="ui-lib" href="' + lib + '">');
+    })();
+  </script>
   <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/theme-vgui.css">
+  <link rel="stylesheet" href="css/theme-midnight.css">
+  <link rel="stylesheet" href="css/theme-platinum.css">
   <script defer src="js/desktop.js"></script>
   <script defer src="js/repos.js"></script>
   <script defer src="js/guestbook.js"></script>
@@ -251,6 +265,17 @@
           <div class="monitor-screen"><div class="monitor-window"></div></div>
           <div class="monitor-stand"></div>
         </div>
+        <fieldset>
+          <legend>Theme</legend>
+          <div class="ss-row">
+            <select id="ui-theme" aria-label="Theme">
+              <option value="classic">Classic 98</option>
+              <option value="midnight">Midnight</option>
+              <option value="platinum">Platinum (Mac OS 9)</option>
+              <option value="vgui">Olive (VGUI2)</option>
+            </select>
+          </div>
+        </fieldset>
         <fieldset>
           <legend>Wallpaper</legend>
           <div class="ss-row">

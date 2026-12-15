@@ -1,1 +1,6 @@
 .DS_Store
+
+# XP theme, set aside for now: kept locally, not published
+css/theme-xp.css
+css/vendor/xp.css
+css/vendor/xp.css-LICENSE

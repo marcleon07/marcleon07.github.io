@@ -449,37 +449,46 @@ tr:hover .empty { color: var(--light); }
 .booting .desktop,
 .booting .taskbar { visibility: hidden; }
 
+/* An 80-column text screen: the font shrinks on small screens so a full BIOS line always fits */
 .boot-screen {
   position: fixed;
   inset: 0;
   z-index: 3000;
-  padding: 24px;
+  padding: 1.25em 2ch;
   overflow: hidden;
   background: #000;
-  color: #c0c0c0;
+  color: #aaa;
   font-family: "Courier New", Courier, monospace;
-  font-size: 14px;
-  line-height: 1.35;
-  -webkit-font-smoothing: auto;
-  cursor: default;
+  font-size: min(16px, calc((100vw - 16px) / 48));
+  font-weight: bold;
+  line-height: 1.25;
+  -webkit-font-smoothing: none;
+  cursor: none;
 }
-.boot-screen pre {
-  margin: 0;
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  color: inherit;
-  font: inherit;
-  white-space: pre-wrap;
+.bios-page { width: 80ch; max-width: 100%; }
+.bios-line { min-height: 1.25em; white-space: pre; }
+.bios-white { color: #fff; }
+
+.bios-header { margin-bottom: 1.25em; }
+
+.bios-footer { position: absolute; left: 2ch; bottom: 1.25em; }
+
+.bios-table {
+  width: 76ch;
+  max-width: 100%;
+  margin: 0 0 1.25em;
+  border: 4px double #aaa;
 }
-.boot-screen .boot-skip {
-  position: absolute;
-  left: 24px; right: 24px; bottom: 16px;
-  margin: 0;
-  color: var(--shadow);
-  font-size: 12px;
+.bios-table-title { padding: .15em 0; border-bottom: 1px solid #aaa; text-align: center; color: #fff; white-space: pre; }
+.bios-cols { display: grid; grid-template-columns: 1fr 1fr; }
+.bios-cols > div { padding: .3em 1ch; overflow: hidden; }
+.bios-cols > div + div { border-left: 1px solid #aaa; }
+
+.bios-cursor { animation: bios-blink 1s step-end infinite; }
+@keyframes bios-blink { 50% { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  .bios-cursor { animation: none; }
 }
-.boot-screen.fade { opacity: 0; transition: opacity .3s; }
 
 /* ---------- Right-click menu ---------- */
 

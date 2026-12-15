@@ -1,0 +1,489 @@
+/* marcleon — "Platinum" theme: Mac OS 9's look, with the taskbar as a menu bar across the top.
+   Sizes and colours follow clio.css (https://github.com/surfine/clio.css, MIT), which measured them
+   from Mac OS 9.0 running in an emulator. Its fonts are in assets/fonts/clio/ (MIT, see the LICENSE there):
+   pixel reconstructions of Charcoal 12 and Geneva 12/9, not Apple's font files.
+   Only applies when <html data-ui="platinum">. Overrides 98.css and css/site.css. */
+
+@font-face { font-family: "Clio Sans '97"; src: url("../assets/fonts/clio/ClioSans97.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Clio Sans '97 Title"; src: url("../assets/fonts/clio/ClioSans97Title.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Clio Text '84"; src: url("../assets/fonts/clio/ClioText84.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Clio Text '84 9"; src: url("../assets/fonts/clio/ClioText84-9.woff2") format("woff2"); font-display: swap; }
+
+[data-ui="platinum"] {
+  --pt-frame: #cccccc;       /* window frame and title bar */
+  --pt-face: #dddddd;        /* panes, menus, menu bar, buttons */
+  --pt-shade: #999999;
+  --pt-ridge-shade: #777777;
+  --pt-menu: #333399;        /* menu highlight */
+  --pt-menu-hi: #6666cc;
+  --pt-menu-lo: #000088;
+  --pt-select: #ccccff;      /* text and list selection */
+  --pt-focus: #6666cc;
+  --pt-chrome: "Clio Sans '97", Charcoal, "Lucida Grande", Geneva, sans-serif;   /* Charcoal 12: menus, buttons, labels */
+  --pt-title: "Clio Sans '97 Title", "Clio Sans '97", Charcoal, "Lucida Grande", sans-serif;
+  --pt-text: "Clio Text '84", Geneva, "Lucida Grande", Verdana, sans-serif;    /* Geneva 12: content */
+  --pt-bevel: inset 1px 1px #fff, inset -1px -1px var(--pt-shade);
+
+  /* site.css tokens */
+  --desktop: #6666aa;
+  --taskbar-h: 20px;
+  --face: var(--pt-face);
+  --shadow: var(--pt-shade);
+  --light: #fff;
+  --navy: var(--pt-menu);
+}
+@supports not selector(::-webkit-scrollbar) {
+  [data-ui="platinum"] { scrollbar-color: #9999ff #aaaaaa; }
+}
+
+/* ---------- Type: Charcoal for the interface, Geneva for content ---------- */
+
+[data-ui="platinum"] body,
+[data-ui="platinum"] :is(.window, .title-bar, button, input, label, legend, option, select, table, textarea, .menubar, .status-bar-field) {
+  font-family: var(--pt-chrome);
+  font-size: 12px;
+  font-weight: normal;
+  font-synthesis: none;
+  -webkit-font-smoothing: auto;
+}
+[data-ui="platinum"] :is(.window-body, .window-body p, table, td, .status-bar-field, input[type=text], textarea) { font-family: var(--pt-text); }
+[data-ui="platinum"] .window-body :is(h3, .welcome-heading) { font-family: var(--pt-chrome); font-weight: normal; }
+[data-ui="platinum"] .window-body h3 { font-size: 12px; }
+[data-ui="platinum"] a { color: #0000cc; }
+[data-ui="platinum"] u { border-bottom-color: currentColor; }
+[data-ui="platinum"] ::selection { background: var(--pt-select); color: #000; }
+[data-ui="platinum"] :disabled,
+[data-ui="platinum"] :disabled + label { color: #777; text-shadow: none; }
+
+/* ---------- Windows: black frame, bevelled grey border, a 1px shadow that starts 2px in ---------- */
+
+[data-ui="platinum"] .window {
+  padding: 2px 4px 4px;
+  background: var(--pt-frame);
+  color: #000;
+  box-shadow: inset 0 0 0 1px #000, inset 2px 2px #fff, inset -2px -2px var(--pt-shade), 2px 2px 0 -1px #000;
+}
+/* Behind another window: flat, a #555 frame and shadow, the boxes and ridges gone */
+[data-ui="platinum"] .window:has(> .title-bar.inactive) {
+  background: var(--pt-face);
+  color: #555;
+  box-shadow: inset 0 0 0 1px #555, 2px 2px 0 -1px #555;
+}
+
+/* ---------- Title bar: six ridges between the boxes, the title cut out of them ---------- */
+
+[data-ui="platinum"] .title-bar {
+  --left: 18px;   /* close box slot */
+  --right: 34px;  /* zoom + collapse box slots */
+  position: relative;
+  box-sizing: border-box;
+  height: 19px;
+  margin: 0 -3px;
+  padding: 0;
+  border-bottom: 1px solid #000;
+  background:
+    repeating-linear-gradient(#fff 0 1px, transparent 1px 2px) var(--left) 2px / calc(100% - var(--left) - var(--right)) 12px no-repeat,
+    repeating-linear-gradient(transparent 0 1px, var(--pt-ridge-shade) 1px 2px) calc(var(--left) + 1px) 2px / calc(100% - var(--left) - var(--right)) 12px no-repeat,
+    var(--pt-frame);
+}
+[data-ui="platinum"] .title-bar:not(:has([aria-label=Minimize], [aria-label=Maximize], [aria-label=Restore])) { --right: 4px; }
+[data-ui="platinum"] .title-bar.inactive { background: var(--pt-face); border-bottom-color: #555; }
+
+[data-ui="platinum"] .title-bar-text {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  max-width: calc(100% - 2 * var(--right) - 8px);
+  height: 12px;
+  margin: 0;
+  padding: 0 3px 0 4px;
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: var(--pt-frame);
+  color: #000;
+  font: 12px/12px var(--pt-title);
+  text-shadow: none;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+[data-ui="platinum"] .title-bar.inactive .title-bar-text { background: var(--pt-face); color: #777; }
+
+/* The boxes: 11px bevelled squares sunk into the bar */
+[data-ui="platinum"] .title-bar-controls { display: contents; }
+[data-ui="platinum"] .title-bar-controls button[aria-label] {
+  position: absolute;
+  top: 2px;
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #222;
+  border-radius: 0;
+  background: linear-gradient(135deg, #fff, #ddd 45%, #999);
+  box-shadow: -1px -1px 0 #888, 1px 1px 0 #fff;
+}
+[data-ui="platinum"] .title-bar-controls button[aria-label]:not(:disabled):hover { box-shadow: -1px -1px 0 #888, 1px 1px 0 #fff; }
+[data-ui="platinum"] .title-bar-controls button[aria-label]:not(:disabled):active {
+  background: linear-gradient(135deg, #444, #bbb);
+  box-shadow: -1px -1px 0 #888, 1px 1px 0 #fff, inset -1px -1px 0 #999;
+}
+[data-ui="platinum"] .title-bar-controls button[aria-label]:focus-visible { outline: 2px solid var(--pt-focus); outline-offset: 1px; }
+[data-ui="platinum"] .title-bar.inactive .title-bar-controls button[aria-label] { visibility: hidden; }
+
+[data-ui="platinum"] .title-bar-controls button[aria-label=Close] { left: 5px; }
+[data-ui="platinum"] .title-bar-controls :is(button[aria-label=Maximize], button[aria-label=Restore]) { right: 21px; }
+[data-ui="platinum"] .title-bar-controls button[aria-label=Minimize] { right: 5px; }
+/* Zoom: a 6px corner inside the box. Collapse (WindowShade): two 9px rules. */
+[data-ui="platinum"] .title-bar-controls :is(button[aria-label=Maximize], button[aria-label=Restore])::before,
+[data-ui="platinum"] .title-bar-controls button[aria-label=Minimize]::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+[data-ui="platinum"] .title-bar-controls :is(button[aria-label=Maximize], button[aria-label=Restore])::before {
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  background: linear-gradient(#222, #222) right top / 1px 6px no-repeat, linear-gradient(#222, #222) left bottom / 6px 1px no-repeat;
+}
+[data-ui="platinum"] .title-bar-controls button[aria-label=Minimize]::before {
+  top: 3px;
+  left: 0;
+  width: 9px;
+  height: 3px;
+  background: linear-gradient(#222, #222) left top / 9px 1px no-repeat, linear-gradient(#222, #222) left bottom / 9px 1px no-repeat;
+}
+[data-ui="platinum"] .title-bar-controls button[aria-label]:not(:disabled):active::before { opacity: 0; }
+
+[data-ui="platinum"].js .window.maximized { box-shadow: inset 0 0 0 1px #000, inset 2px 2px #fff, inset -2px -2px var(--pt-shade); }
+
+/* ---------- Window content: a pane with a black edge inside the frame ---------- */
+
+[data-ui="platinum"] .window > .window-body {
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #000;
+  background: var(--pt-face);
+}
+[data-ui="platinum"] .window > .title-bar + .window-body { border-top: 0; }
+[data-ui="platinum"] .window > .window-body.prompt-body { padding: 0; }
+
+/* The site menu inside a window sits in the frame, above the pane */
+[data-ui="platinum"] .menubar { margin: 0 -3px; padding: 2px 3px 3px; border-bottom: 1px solid #000; box-shadow: none; background: var(--pt-frame); }
+[data-ui="platinum"] .menubar a { padding: 1px 8px; color: #000; }
+[data-ui="platinum"] .menubar a:is(:hover, :active) { background: var(--pt-menu); color: #fff; box-shadow: inset 0 1px var(--pt-menu-hi), inset 0 -1px var(--pt-menu-lo); }
+
+/* Status bar: Finder's details strip */
+[data-ui="platinum"] .status-bar { margin: 3px 0 0; }
+[data-ui="platinum"] .status-bar-field { padding: 1px 6px; background: var(--pt-face); box-shadow: inset 0 1px #fff, inset 0 -1px #aaa, inset 0 0 0 1px transparent; color: #000; }
+
+/* ---------- Push buttons: rounded, bevelled, dark when held ---------- */
+
+[data-ui="platinum"] :is(button, input[type=reset], input[type=submit]):not(.title-bar-controls button, .taskbar button, .start-menu button, .context-menu button) {
+  box-sizing: border-box;
+  min-width: 58px;
+  min-height: 20px;
+  padding: 0 10px;
+  border: 1px solid #000;
+  border-radius: 4px;
+  background: var(--pt-face);
+  box-shadow: inset 1px 1px #fff, inset -1px -1px var(--pt-shade), inset 2px 2px #eee, inset -2px -2px #bbb;
+  color: #000;
+  text-shadow: none;
+}
+[data-ui="platinum"] :is(button, input[type=reset], input[type=submit]):not(.title-bar-controls button, .taskbar button, .start-menu button, .context-menu button):not(:disabled):hover {
+  box-shadow: inset 1px 1px #fff, inset -1px -1px var(--pt-shade), inset 2px 2px #eee, inset -2px -2px #bbb;
+  text-shadow: none;
+}
+[data-ui="platinum"] :is(button, input[type=reset], input[type=submit]):not(.title-bar-controls button, .taskbar button, .start-menu button, .context-menu button):not(:disabled):active {
+  background: #666;
+  box-shadow: inset 1px 1px #444, inset -1px -1px #888;
+  color: #fff;
+  text-shadow: none;
+}
+[data-ui="platinum"] :is(button, input[type=reset], input[type=submit]):focus { outline: none; }
+[data-ui="platinum"] :is(button, input[type=reset], input[type=submit]):focus-visible { outline: 2px solid var(--pt-focus); outline-offset: 1px; }
+[data-ui="platinum"] button:disabled { border-color: #888; color: #777; }
+
+/* ---------- Text fields: white, black edge, sunk into the face ---------- */
+
+[data-ui="platinum"] :is(input[type=text], input[type=search], input[type=email], input[type=url], input[type=number], input[type=password], textarea) {
+  border: 0;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #000, -1px -1px 0 #888, 1px 1px 0 #fff;
+}
+[data-ui="platinum"] :is(input[type=text], input[type=search], input[type=email], input[type=url], input[type=number], input[type=password], textarea):focus {
+  outline: 2px solid var(--pt-focus);
+  outline-offset: 1px;
+}
+
+/* ---------- Pop-up menus: a bevelled box with the double arrow on the right ---------- */
+
+[data-ui="platinum"] select,
+[data-ui="platinum"] select:focus,
+[data-ui="platinum"] select:active {
+  height: 20px;
+  padding: 0 28px 0 7px;
+  border: 1px solid #000;
+  border-radius: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='10' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M3 0h1v1h1v1h1v1h1v1H0V3h1V2h1V1h1zM0 6h7v1H6v1H5v1H4v1H3V9H2V8H1V7H0z'/%3E%3C/svg%3E") right 6px center no-repeat,
+    linear-gradient(var(--pt-shade), var(--pt-shade)) right 19px top 1px / 1px calc(100% - 2px) no-repeat,
+    linear-gradient(#fff, #fff) right 18px top 1px / 1px calc(100% - 2px) no-repeat,
+    var(--pt-face);
+  box-shadow: var(--pt-bevel);
+  color: #000;
+  font-family: var(--pt-chrome);
+}
+[data-ui="platinum"] select:focus-visible { outline: 2px solid var(--pt-focus); outline-offset: 1px; }
+[data-ui="platinum"] option { background: #fff; color: #000; }
+
+/* ---------- Radio buttons ---------- */
+
+[data-ui="platinum"] input[type=radio] + label::before {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #000;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #ddd 55%, #aaa);
+}
+[data-ui="platinum"] input[type=radio]:not(:disabled):active + label::before { background: radial-gradient(circle at 35% 35%, #888, #444); }
+[data-ui="platinum"] input[type=radio]:checked + label::after {
+  left: -15px;
+  top: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #000;
+}
+[data-ui="platinum"] :is(input[type=checkbox], input[type=radio]):focus + label { outline: 1px dotted #555; }
+
+/* ---------- Group boxes, lists, tables ---------- */
+
+[data-ui="platinum"] fieldset {
+  border: 1px solid #888;
+  border-image: none;
+  box-shadow: 1px 1px #fff, inset 1px 1px #fff;
+}
+[data-ui="platinum"] legend { padding: 0 3px; background: var(--pt-face); color: #000; }
+
+[data-ui="platinum"] .field-border,
+[data-ui="platinum"] .field-border-disabled { background: #fff; box-shadow: inset 0 0 0 1px #000, -1px -1px 0 #888, 1px 1px 0 #fff; }
+
+[data-ui="platinum"] .sunken-panel {
+  border: 0;
+  border-image: none;
+  padding: 1px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #000, -1px -1px 0 #888, 1px 1px 0 #fff;
+}
+[data-ui="platinum"] table { background: #fff; }
+[data-ui="platinum"] table > thead > tr > * {
+  background: var(--pt-face);
+  box-shadow: inset 1px 1px #fff, inset -1px -1px var(--pt-shade);
+  border-bottom: 1px solid #000;
+  color: #000;
+  font-family: var(--pt-text);
+}
+[data-ui="platinum"] .repos tbody tr:not(.repos-message):hover { background: var(--pt-select); }
+[data-ui="platinum"] .repos tbody tr:not(.repos-message):hover :is(td, a) { color: #000; }
+
+/* ---------- Scroll bars: 15px, grey track, lavender box with a grip ---------- */
+
+[data-ui="platinum"] ::-webkit-scrollbar { width: 15px; height: 15px; }
+[data-ui="platinum"] ::-webkit-scrollbar-track {
+  background: #aaa;
+  background-image: none;
+  box-shadow: inset -1px 0 #ccc, inset 1px 1px #777, inset -2px 0 #bbb, inset 2px 2px #888;
+}
+[data-ui="platinum"] ::-webkit-scrollbar-track:vertical { border-left: 1px solid #000; }
+[data-ui="platinum"] ::-webkit-scrollbar-track:horizontal { border-top: 1px solid #000; }
+[data-ui="platinum"] ::-webkit-scrollbar-thumb {
+  border: 1px solid #000;
+  background:
+    repeating-linear-gradient(#ccccff 0 1px, #333399 1px 2px) center / 8px 8px no-repeat,
+    linear-gradient(#ccccff, #ccccff) 0 0 / 100% 1px no-repeat,
+    linear-gradient(#ccccff, #ccccff) 0 0 / 1px 100% no-repeat,
+    linear-gradient(#6666cc, #6666cc) 0 100% / 100% 1px no-repeat,
+    linear-gradient(#6666cc, #6666cc) 100% 0 / 1px 100% no-repeat,
+    #9999ff;
+  box-shadow: none;
+}
+[data-ui="platinum"] ::-webkit-scrollbar-thumb:horizontal {
+  background:
+    repeating-linear-gradient(90deg, #ccccff 0 1px, #333399 1px 2px) center / 8px 8px no-repeat,
+    linear-gradient(#ccccff, #ccccff) 0 0 / 100% 1px no-repeat,
+    linear-gradient(#ccccff, #ccccff) 0 0 / 1px 100% no-repeat,
+    linear-gradient(#6666cc, #6666cc) 0 100% / 100% 1px no-repeat,
+    linear-gradient(#6666cc, #6666cc) 100% 0 / 1px 100% no-repeat,
+    #9999ff;
+}
+[data-ui="platinum"] ::-webkit-scrollbar-button {
+  width: 15px;
+  height: 15px;
+  background-color: var(--pt-face);
+  background-repeat: no-repeat;
+  background-position: center;
+  box-shadow: inset 1px 1px #fff, inset -1px -1px var(--pt-shade);
+}
+[data-ui="platinum"] ::-webkit-scrollbar-button:vertical { border-left: 1px solid #000; }
+[data-ui="platinum"] ::-webkit-scrollbar-button:vertical:start { border-bottom: 1px solid #000; }
+[data-ui="platinum"] ::-webkit-scrollbar-button:vertical:end { border-top: 1px solid #000; }
+[data-ui="platinum"] ::-webkit-scrollbar-button:horizontal { border-top: 1px solid #000; }
+[data-ui="platinum"] ::-webkit-scrollbar-button:horizontal:start { border-right: 1px solid #000; }
+[data-ui="platinum"] ::-webkit-scrollbar-button:horizontal:end { border-left: 1px solid #000; }
+[data-ui="platinum"] ::-webkit-scrollbar-button:active { background-color: #777; box-shadow: inset 1px 1px #555, inset -1px -1px #999; }
+[data-ui="platinum"] ::-webkit-scrollbar-button:vertical:start {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M3 0h1v1h1v1h1v1h1v1H0V3h1V2h1V1h1z'/%3E%3C/svg%3E");
+}
+[data-ui="platinum"] ::-webkit-scrollbar-button:vertical:end {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E");
+}
+[data-ui="platinum"] ::-webkit-scrollbar-button:horizontal:start {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M3 0h1v7H3V6H2V5H1V4H0V3h1V2h1V1h1z'/%3E%3C/svg%3E");
+}
+[data-ui="platinum"] ::-webkit-scrollbar-button:horizontal:end {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M0 0h1v1h1v1h1v1h1v1H3v1H2v1H1v1H0z'/%3E%3C/svg%3E");
+}
+[data-ui="platinum"] ::-webkit-scrollbar-corner { background: var(--pt-face); border-top: 1px solid #000; border-left: 1px solid #000; }
+
+/* ---------- Desktop: icons with white name tags ---------- */
+
+[data-ui="platinum"] .desktop-icon,
+[data-ui="platinum"] .desktop-icon:visited { color: #000; font-family: var(--pt-text); font-size: 12px; }
+[data-ui="platinum"] .desktop-icon span { padding: 0 2px; background: #fff; color: #000; text-shadow: none; }
+[data-ui="platinum"] .desktop-icon.selected span { background: #000; color: #fff; }
+[data-ui="platinum"] .desktop-icon.selected img { filter: brightness(.5); }
+[data-ui="platinum"] .desktop-icon:focus-visible span { outline-color: #000; }
+
+/* The desktop starts below the menu bar */
+[data-ui="platinum"] .desktop { padding: calc(var(--taskbar-h) + 12px) 12px 12px; }
+@media (min-width: 768px) {
+  [data-ui="platinum"].js body { display: flow-root; } /* keeps the margin below from leaking out and adding a scrollbar */
+  [data-ui="platinum"].js .desktop { margin-top: var(--taskbar-h); padding: 0; }
+}
+/* Icons down the right side, like a Mac, once the screen is wide enough that the windows don't cover them */
+@media (min-width: 1100px) {
+  [data-ui="platinum"].js .desktop-icons { left: auto; right: 10px; top: 10px; }
+}
+
+/* ---------- The taskbar becomes the menu bar: 20px, #ddd, a black line under it ---------- */
+
+[data-ui="platinum"] .taskbar {
+  top: 0;
+  bottom: auto;
+  gap: 0;
+  padding: 0 8px;
+  background: var(--pt-face);
+  box-shadow: inset 0 1px #fff, inset 0 -2px var(--pt-shade), inset 0 -1px #000;
+}
+[data-ui="platinum"] .taskbar-divider { display: none; }
+
+[data-ui="platinum"] .taskbar button,
+[data-ui="platinum"] .taskbar button:not(:disabled):hover {
+  height: calc(var(--taskbar-h) - 2px);
+  align-self: flex-start;
+  margin-top: 1px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #000;
+  font: 12px var(--pt-chrome);
+  text-shadow: none;
+}
+[data-ui="platinum"] .taskbar button:focus { outline: none; }
+[data-ui="platinum"] .taskbar button:focus-visible { outline: 1px dotted #000; outline-offset: -2px; }
+[data-ui="platinum"] .taskbar button:not(:disabled):active,
+[data-ui="platinum"] .taskbar .start-button[aria-expanded="true"] {
+  padding: 0 10px;
+  background: var(--pt-menu);
+  box-shadow: inset 0 1px var(--pt-menu-hi), inset 0 -1px var(--pt-menu-lo);
+  color: #fff;
+}
+
+/* The start button is just its icon, like the menu at the far left of a Mac menu bar */
+[data-ui="platinum"] .taskbar .start-button { font-size: 0; gap: 0; padding: 0 10px; }
+[data-ui="platinum"] .taskbar .start-button[aria-expanded="true"] { padding: 0 10px; }
+
+[data-ui="platinum"] .taskbar .task-button { flex: 0 1 auto; max-width: 180px; }
+[data-ui="platinum"] .taskbar .task-button img { display: none; }
+[data-ui="platinum"] .taskbar .task-button[aria-pressed="true"] { padding: 0 10px; background: none; font-weight: normal; }
+[data-ui="platinum"] .taskbar .task-button[aria-pressed="true"]:not(:disabled):active { background: var(--pt-menu); }
+
+/* Right end: the clock, then the application menu (an icon and a name) behind a divider */
+[data-ui="platinum"] .tray { height: calc(100% - 1px); padding: 0 0 0 10px; box-shadow: none; color: #000; font: 12px var(--pt-chrome); }
+[data-ui="platinum"] .tray::after {
+  content: "marcleon";
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  margin: 0 -8px 0 12px;
+  padding: 0 10px 0 32px;
+  box-shadow: inset 1px 0 var(--pt-shade), inset 2px 0 #fff;
+  background: url("../assets/icons/start.svg") 10px center / 16px no-repeat;
+}
+[data-ui="platinum"] .taskbar .tray-music,
+[data-ui="platinum"] .taskbar .tray-music:not(:disabled):is(:hover, :active) { height: auto; align-self: center; margin: 0; padding: 0 3px; background: none; box-shadow: none; }
+
+/* ---------- Menus (start menu and right-click menu) ---------- */
+
+[data-ui="platinum"] .start-menu,
+[data-ui="platinum"] .context-menu {
+  padding: 2px 0;
+  border: 1px solid #000;
+  background: var(--pt-face);
+  box-shadow: inset 1px 1px #fff, inset -1px -1px var(--pt-shade), 1px 1px 0 #222;
+  font: 12px var(--pt-chrome);
+}
+[data-ui="platinum"] .start-menu { top: calc(var(--taskbar-h) - 1px); bottom: auto; left: 8px; }
+[data-ui="platinum"] .start-banner { display: none; }
+[data-ui="platinum"] .start-menu ul { min-width: 200px; }
+[data-ui="platinum"] .start-menu img { width: 16px; height: 16px; }
+
+[data-ui="platinum"] :is(.start-menu, .context-menu) :is(a, button),
+[data-ui="platinum"] :is(.start-menu, .context-menu) button:not(:disabled):hover {
+  min-height: 18px;
+  padding: 1px 20px 1px 6px;
+  gap: 6px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #000;
+  font: inherit;
+}
+[data-ui="platinum"] .context-menu button { padding-left: 21px; }
+[data-ui="platinum"] :is(.start-menu, .context-menu) :is(a, button):is(:hover, :focus-visible),
+[data-ui="platinum"] :is(.start-menu, .context-menu) button:not(:disabled):is(:hover, :active, :focus-visible) {
+  background: var(--pt-menu);
+  box-shadow: inset 1px 0 var(--pt-menu-hi), inset -1px 0 var(--pt-menu-lo);
+  color: #fff;
+}
+[data-ui="platinum"] .context-menu button:not(:disabled):is(:hover, :active, :focus-visible) { padding-left: 21px; }
+[data-ui="platinum"] .start-menu :is(a, button):not(:disabled):is(:hover, :active, :focus-visible) { padding: 1px 20px 1px 6px; }
+[data-ui="platinum"] :is(.start-menu, .context-menu) .menu-sep {
+  height: 6px;
+  margin: 0;
+  border: 0;
+  background: linear-gradient(#888, #888) 0 2px / 100% 1px no-repeat, linear-gradient(#fff, #fff) 0 3px / 100% 1px no-repeat;
+}
+/* "About Me" sits alone at the top, like About This Computer */
+[data-ui="platinum"] .start-menu li:first-child { padding-bottom: 6px; background: linear-gradient(#888, #888) 0 calc(100% - 4px) / 100% 1px no-repeat, linear-gradient(#fff, #fff) 0 calc(100% - 3px) / 100% 1px no-repeat; }
+[data-ui="platinum"] .start-menu li:first-child img { display: none; }
+[data-ui="platinum"] .start-menu li:first-child a { padding-left: 10px; }
+
+/* ---------- Other site parts ---------- */
+
+[data-ui="platinum"] .zoom-rect { border-color: #000; outline-color: #fff; }
+[data-ui="platinum"] .monitor-window { background: linear-gradient(#bbb 0 7px, var(--pt-face) 7px); }
+[data-ui="platinum"] .prompt-screen .prompt-input { border: 0; border-radius: 0; background: transparent; box-shadow: none; color: inherit; font: inherit; outline: none; }
+[data-ui="platinum"] .prompt-screen { box-shadow: none; }
+[data-ui="platinum"] .player-lcd { box-shadow: inset 0 0 0 1px #000, -1px -1px 0 #888, 1px 1px 0 #fff; }
+[data-ui="platinum"] .player-controls button { min-width: 0; min-height: 0; }

@@ -201,6 +201,29 @@
         print(w ? `Wallpaper: ${w.name}` : 'No wallpapers in assets/wallpapers/ yet.');
       },
     },
+    theme: {
+      about: 'THEME [CLASSIC|MIDNIGHT|PLATINUM|OLIVE]',
+      run(args) {
+        const t = window.marcleonTheme;
+        if (!t) return print('Themes are not available.');
+        const arg = (args[0] || '').toLowerCase();
+        const alias = {
+          classic: 'classic', '98': 'classic', win98: 'classic',
+          midnight: 'midnight', dark: 'midnight', night: 'midnight',
+          platinum: 'platinum', mac: 'platinum', os9: 'platinum', macos: 'platinum',
+          olive: 'vgui', vgui: 'vgui', vgui2: 'vgui', steam: 'vgui',
+        };
+        if (!arg) {
+          const cur = t.get();
+          t.list().forEach(([id, name]) => print(`  ${id === cur ? '*' : ' '} ${name}`));
+          return print('Usage: THEME CLASSIC, THEME MIDNIGHT, THEME PLATINUM or THEME OLIVE');
+        }
+        if (!alias[arg]) return print(`No theme called '${args[0]}'. Type THEME to see them.`);
+        const set = t.set(alias[arg]);
+        const name = (t.list().find(([id]) => id === set) || [])[1];
+        print(`Theme set to ${name}.`);
+      },
+    },
     color: {
       about: 'COLOR 0A sets background + text colour',
       run(args) {

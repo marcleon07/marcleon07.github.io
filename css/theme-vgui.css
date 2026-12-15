@@ -1,0 +1,282 @@
+/* marcleon — "Olive" theme, in the style of the VGUI2 era (olive panels, 1px bevels, Tahoma).
+   Everything here only applies when <html data-ui="vgui">, set from Display Properties
+   or the THEME command. It overrides 98.css and css/site.css; no images are borrowed. */
+
+[data-ui="vgui"] {
+  --vg-bg: #4c5844;        /* panels */
+  --vg-bg-dark: #3e4637;   /* text fields, lists */
+  --vg-light: #889180;     /* top/left bevel */
+  --vg-dark: #282e22;      /* bottom/right bevel */
+  --vg-edge: #1c2118;      /* outermost line */
+  --vg-text: #d8ded3;
+  --vg-dim: #a0aa95;
+  --vg-disabled: #75806f;
+  --vg-accent: #c4b550;    /* bright text: hover, headings */
+  --vg-select: #958831;    /* selection background */
+
+  --vg-raised: inset 1px 1px var(--vg-light), inset -1px -1px var(--vg-dark);
+  --vg-sunken: inset 1px 1px var(--vg-dark), inset -1px -1px var(--vg-light);
+
+  /* site.css colour tokens, re-pointed */
+  --desktop: #2f3529;      /* default desktop; a colour picked in Display Properties still wins */
+  --face: var(--vg-bg);
+  --shadow: var(--vg-dark);
+  --dark: var(--vg-edge);
+  --light: var(--vg-light);
+  --navy: var(--vg-select);
+  --raised: var(--vg-raised);
+  --pressed: var(--vg-sunken);
+  --window: var(--vg-raised), 0 0 0 1px var(--vg-edge);
+
+  color-scheme: dark;
+}
+@supports not selector(::-webkit-scrollbar) {
+  [data-ui="vgui"] { scrollbar-color: var(--vg-bg) var(--vg-bg-dark); }
+}
+
+
+/* ---------- Type ---------- */
+
+[data-ui="vgui"] body,
+[data-ui="vgui"] :is(.title-bar, .window, button, input, label, legend, option, select, table, textarea) {
+  font-family: Tahoma, Verdana, "Segoe UI", sans-serif;
+  font-size: 11px;
+  -webkit-font-smoothing: auto;
+}
+[data-ui="vgui"] body { color: var(--vg-text); }
+[data-ui="vgui"] u { border-bottom-color: currentColor; }
+[data-ui="vgui"] a { color: var(--vg-accent); }
+[data-ui="vgui"] a:visited { color: #b3a77a; }
+[data-ui="vgui"] a:focus { outline-color: var(--vg-accent); }
+[data-ui="vgui"] :disabled,
+[data-ui="vgui"] :disabled + label { color: var(--vg-disabled); text-shadow: none; }
+
+/* ---------- Windows ---------- */
+
+[data-ui="vgui"] .window {
+  background: var(--vg-bg);
+  color: var(--vg-text);
+  box-shadow: var(--vg-raised), 0 0 0 1px var(--vg-edge);
+  padding: 2px;
+}
+[data-ui="vgui"] .title-bar,
+[data-ui="vgui"] .title-bar.inactive {
+  background: none;
+  padding: 5px 4px 5px 7px;
+}
+[data-ui="vgui"] .title-bar-text { color: var(--vg-text); font-weight: bold; }
+[data-ui="vgui"] .title-bar.inactive .title-bar-text { color: var(--vg-disabled); }
+
+[data-ui="vgui"] .title-bar-controls { gap: 2px; }
+[data-ui="vgui"] .title-bar-controls button {
+  min-width: 15px;
+  min-height: 15px;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  background-color: var(--vg-bg);
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow: var(--vg-raised);
+}
+/* More specific than the general button rule below, whose background shorthand would tile the glyphs */
+[data-ui="vgui"] .title-bar-controls button[aria-label] { background-repeat: no-repeat; background-position: center; }
+[data-ui="vgui"] .title-bar-controls button:not(:disabled):hover { box-shadow: var(--vg-raised); background-color: #56634d; }
+[data-ui="vgui"] .title-bar-controls button:not(:disabled):active { box-shadow: var(--vg-sunken); }
+[data-ui="vgui"] .title-bar-controls button[aria-label=Minimize] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7' shape-rendering='crispEdges'%3E%3Cpath fill='%23d8ded3' d='M0 5h7v2H0z'/%3E%3C/svg%3E");
+  background-position: center;
+}
+[data-ui="vgui"] .title-bar-controls button[aria-label=Maximize] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7' shape-rendering='crispEdges'%3E%3Cpath fill='%23d8ded3' fill-rule='evenodd' d='M0 0h7v7H0zM1 2v4h5V2z'/%3E%3C/svg%3E");
+  background-position: center;
+}
+[data-ui="vgui"] .title-bar-controls button[aria-label=Restore] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%23d8ded3' fill-rule='evenodd' d='M2 0h6v6H6V5h1V2H3v1H2zM0 3h5v5H0zM1 5v2h3V5z'/%3E%3C/svg%3E");
+  background-position: center;
+}
+[data-ui="vgui"] .title-bar-controls button[aria-label=Close] {
+  margin-left: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7' shape-rendering='crispEdges'%3E%3Cpath fill='%23d8ded3' d='M0 0h2v1h1v1h1V1h1V0h2v1H6v1H5v1H4v1h1v1h1v1h1v1H5V6H4V5H3v1H2v1H0V6h1V5h1V4h1V3H2V2H1V1H0z'/%3E%3C/svg%3E");
+  background-position: center;
+}
+
+[data-ui="vgui"] .window-body h3 { color: var(--vg-accent); }
+[data-ui="vgui"] .window-body .welcome-heading {
+  font-family: Verdana, Tahoma, sans-serif;
+  font-size: 20px;
+  color: var(--vg-text);
+}
+
+[data-ui="vgui"] .status-bar-field { box-shadow: var(--vg-sunken); color: var(--vg-dim); }
+
+/* ---------- Buttons ---------- */
+
+[data-ui="vgui"] :is(button, input[type=reset], input[type=submit]) {
+  background: var(--vg-bg);
+  color: var(--vg-text);
+  box-shadow: var(--vg-raised);
+  text-shadow: none;
+}
+[data-ui="vgui"] :is(button, input[type=reset], input[type=submit]):not(:disabled):hover {
+  box-shadow: var(--vg-raised);
+  color: var(--vg-accent);
+}
+[data-ui="vgui"] :is(button, input[type=reset], input[type=submit]):not(:disabled):active {
+  box-shadow: var(--vg-sunken);
+  text-shadow: none;
+}
+[data-ui="vgui"] :is(button, input[type=reset], input[type=submit]):focus { outline: 1px dotted var(--vg-dim); }
+
+/* ---------- Text fields and dropdowns ---------- */
+
+[data-ui="vgui"] :is(input[type=text], input[type=search], input[type=email], input[type=url], input[type=number], input[type=password], select, textarea) {
+  background-color: var(--vg-bg-dark);
+  color: var(--vg-text);
+  box-shadow: var(--vg-sunken);
+}
+[data-ui="vgui"] select {
+  padding-right: 20px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%23d8ded3' d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E");
+  background-position: right 6px center;
+}
+[data-ui="vgui"] select:focus { background-color: var(--vg-bg-dark); color: var(--vg-accent); }
+[data-ui="vgui"] select:active { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%23c4b550' d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E"); }
+[data-ui="vgui"] option,
+[data-ui="vgui"] select:focus option { background: var(--vg-bg-dark); color: var(--vg-text); }
+
+/* Radio buttons: a small sunken circle with a bright dot */
+[data-ui="vgui"] input[type=radio] + label::before {
+  background: var(--vg-bg-dark);
+  border-radius: 50%;
+  box-shadow: var(--vg-sunken);
+}
+[data-ui="vgui"] input[type=radio]:active + label::before { background: var(--vg-bg); }
+[data-ui="vgui"] input[type=radio]:checked + label::after {
+  background: var(--vg-text);
+  border-radius: 50%;
+}
+[data-ui="vgui"] :is(input[type=checkbox], input[type=radio]):focus + label { outline-color: var(--vg-dim); }
+
+/* ---------- Group boxes, panels, lists ---------- */
+
+[data-ui="vgui"] fieldset {
+  border: 1px solid var(--vg-dark);
+  border-image: none;
+  box-shadow: 1px 1px var(--vg-light), inset 1px 1px var(--vg-light);
+}
+[data-ui="vgui"] legend { background: var(--vg-bg); color: var(--vg-text); padding: 0 3px; }
+
+[data-ui="vgui"] .field-border,
+[data-ui="vgui"] .field-border-disabled,
+[data-ui="vgui"] .status-field-border {
+  background: var(--vg-bg-dark);
+  box-shadow: var(--vg-sunken);
+}
+
+[data-ui="vgui"] .sunken-panel {
+  border: 0;
+  border-image: none;
+  padding: 1px;
+  box-shadow: var(--vg-sunken);
+}
+[data-ui="vgui"] .sunken-panel,
+[data-ui="vgui"] table { background-color: var(--vg-bg-dark); color: var(--vg-text); }
+[data-ui="vgui"] table > thead > tr > * {
+  background: var(--vg-bg);
+  color: var(--vg-text);
+  box-shadow: var(--vg-raised);
+}
+[data-ui="vgui"] .repos tbody tr:not(.repos-message):hover { background: var(--vg-select); color: #fff; }
+[data-ui="vgui"] .repos .repos-message td,
+[data-ui="vgui"] .repos .empty,
+[data-ui="vgui"] .guestbook-message,
+[data-ui="vgui"] .ss-note,
+[data-ui="vgui"] .player-message { color: var(--vg-dim); }
+[data-ui="vgui"] tr:hover .empty { color: var(--vg-text); }
+
+/* ---------- Scrollbars (Chrome, Safari, Edge) ---------- */
+
+[data-ui="vgui"] ::-webkit-scrollbar-corner { background: var(--vg-bg); }
+[data-ui="vgui"] ::-webkit-scrollbar-track { background: var(--vg-bg-dark); background-image: none; }
+[data-ui="vgui"] ::-webkit-scrollbar-thumb { background-color: var(--vg-bg); box-shadow: var(--vg-raised); }
+[data-ui="vgui"] ::-webkit-scrollbar-button { background-color: var(--vg-bg); box-shadow: var(--vg-raised); background-repeat: no-repeat; background-position: center; }
+[data-ui="vgui"] ::-webkit-scrollbar-button:vertical:start {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%23d8ded3' d='M3 0h1v1h1v1h1v1h1v1H0V3h1V2h1V1h1z'/%3E%3C/svg%3E");
+}
+[data-ui="vgui"] ::-webkit-scrollbar-button:vertical:end {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath fill='%23d8ded3' d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E");
+}
+[data-ui="vgui"] ::-webkit-scrollbar-button:horizontal:start {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath fill='%23d8ded3' d='M3 0h1v7H3V6H2V5H1V4H0V3h1V2h1V1h1z'/%3E%3C/svg%3E");
+}
+[data-ui="vgui"] ::-webkit-scrollbar-button:horizontal:end {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath fill='%23d8ded3' d='M0 0h1v1h1v1h1v1h1v1H3v1H2v1H1v1H0z'/%3E%3C/svg%3E");
+}
+[data-ui="vgui"] ::-webkit-scrollbar-button:active { box-shadow: var(--vg-sunken); }
+
+/* ---------- Site parts (css/site.css) ---------- */
+
+/* Menu bar under the Welcome title */
+[data-ui="vgui"] .menubar { border-bottom-color: var(--vg-dark); box-shadow: 0 1px var(--vg-light); }
+[data-ui="vgui"] .menubar a { color: var(--vg-text); }
+[data-ui="vgui"] .menubar a:hover { color: var(--vg-accent); box-shadow: var(--vg-raised); }
+[data-ui="vgui"] .menubar a:active { box-shadow: var(--vg-sunken); }
+
+/* Desktop icons (not link-coloured) */
+[data-ui="vgui"] .desktop-icon,
+[data-ui="vgui"] .desktop-icon:visited { color: #fff; }
+[data-ui="vgui"] .desktop-icon.selected img { filter: sepia(1) saturate(3) hue-rotate(15deg) brightness(.8); }
+
+/* Taskbar */
+[data-ui="vgui"] .taskbar { background: var(--vg-bg); box-shadow: inset 0 1px var(--vg-light), 0 -1px var(--vg-edge); }
+[data-ui="vgui"] .taskbar-divider { border-left-color: var(--vg-dark); border-right-color: var(--vg-light); }
+[data-ui="vgui"] .task-button[aria-pressed="true"] {
+  background: var(--vg-bg-dark);
+  box-shadow: var(--vg-sunken);
+  color: var(--vg-accent);
+}
+[data-ui="vgui"] .tray { box-shadow: var(--vg-sunken); color: var(--vg-text); }
+[data-ui="vgui"] .start-button[aria-expanded="true"] { box-shadow: var(--vg-sunken); color: var(--vg-accent); }
+[data-ui="vgui"] .taskbar .tray-music,
+[data-ui="vgui"] .taskbar .tray-music:hover { background: none; box-shadow: none; }
+
+/* Start menu and right-click menu */
+[data-ui="vgui"] .start-menu,
+[data-ui="vgui"] .context-menu { background: var(--vg-bg); box-shadow: var(--vg-raised), 0 0 0 1px var(--vg-edge); }
+[data-ui="vgui"] .start-banner { background: linear-gradient(to top, var(--vg-bg-dark), var(--vg-select)); color: var(--vg-dim); }
+[data-ui="vgui"] .start-banner b { color: var(--vg-text); }
+[data-ui="vgui"] :is(.start-menu, .context-menu) :is(a, button) { color: var(--vg-text); background: none; box-shadow: none; }
+[data-ui="vgui"] :is(.start-menu, .context-menu) :is(a, button):is(:hover, :focus-visible),
+[data-ui="vgui"] :is(.start-menu, .context-menu) button:not(:disabled):is(:hover, :active, :focus-visible) { background: var(--vg-select); color: #fff; box-shadow: none; }
+[data-ui="vgui"] .menu-sep { border-top-color: var(--vg-dark); border-bottom-color: var(--vg-light); }
+
+/* Window zoom outline and resize grip */
+[data-ui="vgui"] .zoom-rect { border-color: var(--vg-light); outline-color: var(--vg-edge); }
+[data-ui="vgui"].js .resize-se {
+  background:
+    linear-gradient(135deg, transparent 0 46%, var(--vg-light) 46% 54%, var(--vg-dark) 54% 66%, transparent 66%) 0 0 / 13px 13px,
+    linear-gradient(135deg, transparent 0 64%, var(--vg-light) 64% 70%, var(--vg-dark) 70% 80%, transparent 80%) 0 0 / 13px 13px,
+    linear-gradient(135deg, transparent 0 82%, var(--vg-light) 82% 86%, var(--vg-dark) 86% 94%, transparent 94%) 0 0 / 13px 13px;
+}
+
+/* Display Properties preview monitor */
+[data-ui="vgui"] .monitor-screen { box-shadow: 0 0 0 1px var(--vg-edge), var(--vg-sunken); }
+[data-ui="vgui"] .monitor-window { background: linear-gradient(var(--vg-select) 0 7px, var(--vg-bg) 7px); }
+[data-ui="vgui"] .monitor-stand { box-shadow: var(--vg-raised); }
+
+/* Command Prompt and Media Player screens */
+[data-ui="vgui"] .prompt-screen .prompt-input {
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+}
+[data-ui="vgui"] .prompt-screen,
+[data-ui="vgui"] .player-lcd { box-shadow: var(--vg-sunken), inset 2px 2px var(--vg-edge); }
+[data-ui="vgui"] .player-lcd { color: var(--vg-accent); }
+[data-ui="vgui"] .player-lcd-row { color: #8f8540; }
+[data-ui="vgui"] .glyph-play { border-left-color: var(--vg-text); }
+[data-ui="vgui"] .glyph-pause { border-color: var(--vg-text); }
+[data-ui="vgui"] .glyph-stop { background: var(--vg-text); }
+[data-ui="vgui"] .player-seek-fill { background: var(--vg-select); }

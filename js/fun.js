@@ -26,92 +26,196 @@
     }
   };
 
-  // ---------- Boot screen ----------
+  // ---------- Boot screen: a 90s BIOS start-up ----------
+  // Screen 1 is the power-on self test (logo, memory count, drive detection),
+  // screen 2 the system summary table, then it cuts straight to the desktop.
 
   function boot() {
     if (!root.classList.contains('booting')) return;
 
-    const screen = document.createElement('div');
-    screen.className = 'boot-screen';
+    const fast = reducedMotion.matches;
+    const MEM = 65536;
+    const today = new Date();
+    const biosDate = `${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}/98`;
+
+    const make = (tag, className, text) => {
+      const n = document.createElement(tag);
+      if (className) n.className = className;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    };
+
+    const screen = make('div', 'boot-screen');
     screen.setAttribute('role', 'status');
     screen.setAttribute('aria-label', 'Starting up');
-    const pre = document.createElement('pre');
-    const skip = document.createElement('p');
-    skip.className = 'boot-skip';
-    skip.textContent = 'Click or press any key to skip';
-    screen.append(pre, skip);
+
+    // --- Screen 1: power-on self test ---
+    const post = make('div', 'bios-page');
+    const header = make('div', 'bios-header');
+    header.append(
+      make('div', 'bios-line bios-white', 'marcleon Modular BIOS v4.20, Built for the Information Superhighway'),
+      make('div', 'bios-line', 'Copyright (C) 1998-2026, marcleon Systems, Inc.'),
+    );
+    const postLines = make('div');
+    const footer = make('div', 'bios-footer');
+    footer.append(
+      make('div', 'bios-line bios-white', 'Press DEL to enter SETUP, any other key to skip'),
+      make('div', 'bios-line', `${biosDate}-ML98-TURBO-2A69KM4BC-00`),
+    );
+    post.append(header, postLines);
+    screen.append(post, footer);
     document.body.append(screen);
 
-    const lines = [
-      'marcleon BIOS v4.20, (C) 1998 marcleon Systems',
-      '',
-      'CPU : 233 MHz',
-      'Memory Test : {mem}',
-      '',
-      'Detecting drives...',
-      '  Primary Master : marcleon07.github.io',
-      '  Primary Slave  : None',
-      '',
-      'Starting marcleon 98...',
-    ];
-    const MEM = 65536;
-    const timers = [];
-    let text = '';
-    let i = 0;
-    let done = false;
+    const cursor = make('span', 'bios-cursor', '_');
+    let target = postLines; // where new lines go
 
-    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+    function print(text = '', cls = '') {
+      const line = make('div', `bios-line${cls ? ` ${cls}` : ''}`, text);
+      target.append(line);
+      line.append(cursor);
+      return line;
+    }
+    function add(text) {
+      cursor.before(text);
+    }
+
+    // --- Timing helpers: everything stops the moment the visitor skips ---
+    const timers = [];
+    let done = false; // the desktop is showing
+    let halted = false; // the sequence was stopped (skipped, or DEL pressed)
+    let setup = false;
+    const sleep = (ms) => new Promise((resolve) => {
+      if (!halted) timers.push(setTimeout(resolve, fast ? Math.min(ms, 60) : ms));
+    });
 
     function finish() {
       if (done) return;
       done = true;
+      halted = true;
       timers.forEach(clearTimeout);
-      window.removeEventListener('keydown', finish, true);
-      window.removeEventListener('pointerdown', finish, true);
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('pointerdown', onPointer, true);
       try {
         sessionStorage.setItem('marcleon:booted', '1');
       } catch {
         /* fine: it just plays again next time */
       }
+      // Straight cut to the desktop, like a real mode switch.
       root.classList.remove('booting');
-      screen.classList.add('fade');
-      setTimeout(() => screen.remove(), 350);
+      screen.remove();
+      if (setup && api.open) api.open('display');
     }
 
-    function step() {
-      if (done) return;
-      if (i >= lines.length) return later(finish, 600);
-      const line = lines[i++];
-      if (line.includes('{mem}')) {
-        const prefix = line.replace('{mem}', '');
-        let kb = 0;
-        const count = () => {
-          if (done) return;
-          kb = Math.min(MEM, kb + 4096);
-          pre.textContent = text + prefix + kb + 'K' + (kb === MEM ? ' OK' : '');
-          if (kb < MEM) later(count, 30);
-          else {
-            text += `${prefix}${MEM}K OK\n`;
-            later(step, 150);
-          }
-        };
-        count();
+    function enterSetup() {
+      setup = true;
+      halted = true;
+      timers.forEach(clearTimeout);
+      print('');
+      print('Entering SETUP...', 'bios-white');
+      setTimeout(finish, 700);
+    }
+
+    function onKey(e) {
+      if (setup) return;
+      if (e.key === 'Delete' || e.key === 'Del') {
+        e.preventDefault();
+        enterSetup();
       } else {
-        text += line + '\n';
-        pre.textContent = text;
-        later(step, line ? 140 : 60);
+        finish();
       }
     }
-
-    window.addEventListener('keydown', finish, true);
-    window.addEventListener('pointerdown', finish, true);
-
-    if (reducedMotion.matches) {
-      pre.textContent = lines.join('\n').replace('{mem}', `${MEM}K OK`);
-      later(finish, 900);
-    } else {
-      step();
+    function onPointer() {
+      if (!setup) finish();
     }
+    window.addEventListener('keydown', onKey, true);
+    window.addEventListener('pointerdown', onPointer, true);
+
+    // --- The sequence ---
+    async function run() {
+      await sleep(250);
+      print('ML-98 TURBO ATX BIOS Revision 1.07');
+      print('');
+      print('Main Processor : MMX 233MHz (66x3.5)');
+      print('Memory Testing : ');
+      const memText = document.createTextNode('0K');
+      add(memText);
+      for (let kb = 0; kb < MEM;) {
+        kb = Math.min(MEM, kb + (fast ? MEM : 2048));
+        memText.textContent = `${kb}K${kb === MEM ? ' OK' : ''}`;
+        await sleep(18);
+      }
+      await sleep(300);
+      print('');
+      print('Plug and Play BIOS Extension v1.0A');
+      print('Copyright (C) 1998, marcleon Systems, Inc.');
+      const drives = [
+        ['Primary Master', 'MARCLEON07.GITHUB.IO'],
+        ['Primary Slave', 'None'],
+        ['Secondary Master', 'LETO-FM CD-ROM 52X'],
+        ['Secondary Slave', 'None'],
+      ];
+      for (const [slot, found] of drives) {
+        print(`   Detecting IDE ${slot.padEnd(17)}... `);
+        await sleep(found === 'None' ? 450 : 300);
+        add(found);
+      }
+      await sleep(900);
+
+      // --- Screen 2: system summary ---
+      screen.replaceChildren();
+      const summary = make('div', 'bios-page');
+      const table = make('div', 'bios-table');
+      table.append(make('div', 'bios-table-title', 'System Configurations  (C) Copyright 1998, marcleon Systems'));
+      const cols = make('div', 'bios-cols');
+      const wp = window.marcleonWallpaper && window.marcleonWallpaper.current();
+      const wpName = (wp ? wp.name : 'None').toUpperCase().slice(0, 14);
+      const row = (label, value) => make('div', 'bios-line', `${label.padEnd(16)}: ${value}`);
+      const left = make('div');
+      left.append(
+        row('CPU Type', 'MMX-233'),
+        row('Co-Processor', 'Installed'),
+        row('CPU Clock', '233MHz'),
+        row('Diskette Drive A', '1.44M, 3.5 in.'),
+        row('Diskette Drive B', 'None'),
+        row('Pri. Master Disk', 'LBA,Mode 4,4300MB'),
+        row('Pri. Slave  Disk', 'None'),
+        row('Sec. Master Disk', 'CDROM,Mode 4'),
+        row('Sec. Slave  Disk', 'None'),
+      );
+      const right = make('div');
+      right.append(
+        row('Display Type', 'EGA/VGA'),
+        row('Serial Port(s)', '3F8 2F8'),
+        row('Parallel Port(s)', '378'),
+        row('Base Memory', '640K'),
+        row('Extended Memory', `${MEM - 1024}K`),
+        row('Cache Memory', '512K'),
+        row('Wallpaper', wpName),
+        row('Visitor', 'GUEST'),
+        row('Guestbook', 'ONLINE'),
+      );
+      cols.append(left, right);
+      table.append(cols);
+      target = make('div');
+      summary.append(table, target);
+      screen.append(summary);
+
+      await sleep(1100);
+      print('Verifying DMI Pool Data ');
+      for (let i = 0; i < 12; i++) {
+        add('.');
+        await sleep(55);
+      }
+      await sleep(250);
+      print('Boot from Primary Master: MARCLEON07.GITHUB.IO');
+      await sleep(350);
+      print('');
+      print('Starting marcleon 98...', 'bios-white');
+      await sleep(900);
+      finish();
+    }
+
+    run();
   }
 
   boot();
@@ -141,6 +245,71 @@
   }
 
   if (themeMeta) themeMeta.content = currentWallpaper();
+
+  // ---------- Themes: the look of windows, buttons and the taskbar ----------
+  // "classic" is plain 98.css; any other theme is a stylesheet scoped to <html data-ui="...">.
+  // The script in <head> applies the saved theme before the first paint.
+
+  const THEMES = [
+    ['classic', 'Classic 98'],
+    ['midnight', 'Midnight'],
+    ['platinum', 'Platinum (Mac OS 9)'],
+    ['vgui', 'Olive (VGUI2)'],
+  ];
+  const THEME_KEY = 'marcleon:theme';
+
+  function getTheme() {
+    return root.getAttribute('data-ui') || 'classic';
+  }
+
+  // A theme can sit on a library that replaces 98.css's look. It's only on the page while
+  // that theme is on: index.html adds it at load time, and this swaps it when the theme changes.
+  // Keep this list in step with the loader script in index.html.
+  // None right now; a theme would map to its file here, e.g. { name: 'css/vendor/lib.css' }.
+  const THEME_LIBS = {};
+  let themeRequest = 0;
+
+  function applyTheme(theme) {
+    if (theme === 'classic') root.removeAttribute('data-ui');
+    else root.setAttribute('data-ui', theme);
+    const lib = document.getElementById('ui-lib');
+    if (lib && lib.getAttribute('href') !== THEME_LIBS[theme]) lib.remove();
+    window.dispatchEvent(new CustomEvent('marcleon:theme', { detail: theme }));
+  }
+
+  function setTheme(name) {
+    const theme = THEMES.some(([id]) => id === name) ? name : 'classic';
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      /* lasts until the page is closed */
+    }
+    const request = ++themeRequest;
+    const href = THEME_LIBS[theme];
+    const current = document.getElementById('ui-lib');
+    if (!href || (current && current.getAttribute('href') === href)) {
+      applyTheme(theme);
+      return theme;
+    }
+    // Load the library first and switch once it's in, so windows never show half-styled.
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    const ready = () => {
+      if (request !== themeRequest) return link.remove(); // another theme was picked meanwhile
+      if (current) current.remove();
+      link.id = 'ui-lib';
+      applyTheme(theme);
+    };
+    link.addEventListener('load', ready, { once: true });
+    link.addEventListener('error', ready, { once: true });
+    const base = document.querySelector('link[href$="vendor/98.css"]');
+    if (base) base.after(link);
+    else document.head.append(link);
+    return theme;
+  }
+
+  window.marcleonTheme = { list: () => THEMES.slice(), get: getTheme, set: setTheme };
 
   // ---------- Screen saver ----------
 
@@ -318,14 +487,17 @@
       swatch.className = 'swatch';
       swatch.style.background = color;
       label.append(swatch, name);
-      input.addEventListener('change', () => {
-        setWallpaper(color);
-        screenEl.style.setProperty('--preview', color);
-      });
+      // The preview screen follows --desktop by itself (css/site.css), so it keeps up with themes too.
+      input.addEventListener('change', () => setWallpaper(color));
       row.append(input, label);
       options.append(row);
     });
-    screenEl.style.setProperty('--preview', now);
+
+    // Theme
+    const themeSel = display.querySelector('#ui-theme');
+    themeSel.value = getTheme();
+    themeSel.addEventListener('change', () => setTheme(themeSel.value));
+    window.addEventListener('marcleon:theme', () => { themeSel.value = getTheme(); });
 
     // Wallpaper image: random each visit, none, or one fixed picture.
     const imageSel = display.querySelector('#wp-image');
