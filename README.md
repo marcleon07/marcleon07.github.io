@@ -20,9 +20,9 @@ Visitors can pick a fixed one, or none, in Start → Settings.
 
 Visitors pick a theme in Start → Settings, or with `THEME` in the Command Prompt: Classic 98, Midnight,
 Platinum (Mac OS 9) or Olive (VGUI2). Each one is a stylesheet in `css/theme-*.css` that only applies
-when `<html data-ui="name">` is set. To add one: write the stylesheet, link it in `index.html`, and add its
-name to the theme list in `js/fun.js`, the head script in `index.html`, the Settings dropdown and the
-aliases in `js/prompt.js`.
+when `<html data-ui="name">` is set. Only the theme in use is
+downloaded. To add one: write `css/theme-name.css`, and add its name to the theme list in `js/fun.js`,
+the head script in `index.html`, the Settings dropdown and the aliases in `js/prompt.js`.
 
 The Platinum theme follows the measurements of [clio.css](https://github.com/surfine/clio.css) and uses its
 pixel fonts (MIT, `assets/fonts/clio/`).

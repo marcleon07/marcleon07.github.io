@@ -42,10 +42,23 @@
     return 'url("' + href.replace(/["\\\n]/g, '\\$&') + '")';
   }
 
-  var current = null; // the image showing now, or null
+  var current = null; // the image picked now, or null
+  var pending = 0;
 
-  function show(entry) {
+  // Changing pictures keeps the old one up until the new one has downloaded, so the desktop
+  // never flashes the plain background colour in between (which looks like "(None)").
+  function show(entry, now) {
     current = entry;
+    var request = ++pending;
+    if (!entry || now || !root.classList.contains('has-wallpaper')) return apply(entry);
+    var img = new Image();
+    img.onload = img.onerror = function () {
+      if (request === pending) apply(entry);
+    };
+    img.src = FOLDER + entry.file;
+  }
+
+  function apply(entry) {
     root.classList.toggle('has-wallpaper', !!entry);
     if (entry) {
       root.style.setProperty('--wallpaper', cssUrl(entry.file));
@@ -79,7 +92,7 @@
   if (color && /^#[0-9a-f]{6}$/i.test(color)) root.style.setProperty('--desktop', color);
 
   var s = setting();
-  show(s === 'random' ? randomPick() : s === 'none' ? null : find(s));
+  show(s === 'random' ? randomPick() : s === 'none' ? null : find(s), true);
 
   // ---- For Display Properties and the Command Prompt ----
   window.marcleonWallpaper = {

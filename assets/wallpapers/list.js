@@ -8,8 +8,8 @@
 // File names must match exactly, including upper/lower case (.PNG is not .png on GitHub Pages).
 // (The website can't look inside a folder by itself, so this list tells it what's here.)
 window.MARCLEON_WALLPAPERS = [
-  { file: 'camerafreze.PNG', name: 'Camera Freeze' },
-  { file: 'derfinger.PNG', name: 'Der Finger' },
+  { file: 'camerafreze.jpg', name: 'Camera Freeze' },
+  { file: 'derfinger.jpg', name: 'Der Finger' },
   { file: '2cool.jpeg', name: "You're Too Cool" },
   { file: 'chilling.jpeg', name: 'Chilling' },
   { file: 'freshd.jpg', name: 'Fresh D' },

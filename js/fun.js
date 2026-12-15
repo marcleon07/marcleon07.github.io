@@ -247,8 +247,8 @@
   if (themeMeta) themeMeta.content = currentWallpaper();
 
   // ---------- Themes: the look of windows, buttons and the taskbar ----------
-  // "classic" is plain 98.css; any other theme is a stylesheet scoped to <html data-ui="...">.
-  // The script in <head> applies the saved theme before the first paint.
+  // "classic" is plain 98.css; any other theme is css/theme-<name>.css, scoped to <html data-ui="...">.
+  // The scripts in <head> apply the saved theme and load only its stylesheet before the first paint.
 
   const THEMES = [
     ['classic', 'Classic 98'],
@@ -262,18 +262,14 @@
     return root.getAttribute('data-ui') || 'classic';
   }
 
-  // A theme can sit on a library that replaces 98.css's look. It's only on the page while
-  // that theme is on: index.html adds it at load time, and this swaps it when the theme changes.
-  // Keep this list in step with the loader script in index.html.
-  // None right now; a theme would map to its file here, e.g. { name: 'css/vendor/lib.css' }.
-  const THEME_LIBS = {};
+  const themeHref = (theme) => (theme === 'classic' ? null : `css/theme-${theme}.css`);
   let themeRequest = 0;
 
   function applyTheme(theme) {
     if (theme === 'classic') root.removeAttribute('data-ui');
     else root.setAttribute('data-ui', theme);
-    const lib = document.getElementById('ui-lib');
-    if (lib && lib.getAttribute('href') !== THEME_LIBS[theme]) lib.remove();
+    const sheet = document.getElementById('theme-css');
+    if (sheet && sheet.getAttribute('href') !== themeHref(theme)) sheet.remove();
     window.dispatchEvent(new CustomEvent('marcleon:theme', { detail: theme }));
   }
 
@@ -285,25 +281,25 @@
       /* lasts until the page is closed */
     }
     const request = ++themeRequest;
-    const href = THEME_LIBS[theme];
-    const current = document.getElementById('ui-lib');
+    const href = themeHref(theme);
+    const current = document.getElementById('theme-css');
     if (!href || (current && current.getAttribute('href') === href)) {
       applyTheme(theme);
       return theme;
     }
-    // Load the library first and switch once it's in, so windows never show half-styled.
+    // Load the stylesheet first and switch once it's in, so windows never show half-styled.
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = href;
     const ready = () => {
       if (request !== themeRequest) return link.remove(); // another theme was picked meanwhile
       if (current) current.remove();
-      link.id = 'ui-lib';
+      link.id = 'theme-css';
       applyTheme(theme);
     };
     link.addEventListener('load', ready, { once: true });
     link.addEventListener('error', ready, { once: true });
-    const base = document.querySelector('link[href$="vendor/98.css"]');
+    const base = document.querySelector('link[href$="css/site.css"]');
     if (base) base.after(link);
     else document.head.append(link);
     return theme;

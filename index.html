@@ -10,8 +10,8 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://marcleon07.github.io/">
   <meta property="og:image" content="https://marcleon07.github.io/assets/og-image.jpg">
-  <meta property="og:image:width" content="800">
-  <meta property="og:image:height" content="420">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="marcleon's homepage: a 90s-style desktop with About Me and Welcome windows">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://marcleon07.github.io/assets/og-image.jpg">
@@ -35,19 +35,15 @@
   <script src="assets/wallpapers/list.js"></script>
   <script src="js/wallpaper.js"></script>
   <link rel="stylesheet" href="css/vendor/98.css">
+  <link rel="stylesheet" href="css/site.css">
   <script>
-    // Themes built on another library get it here, right after 98.css, and only when that theme is on.
-    // Keep in step with THEME_LIBS in js/fun.js.
+    // Only the saved theme's stylesheet is loaded, right after site.css so it wins.
+    // Keep in step with THEMES in js/fun.js (which swaps it when the theme changes).
     (function () {
-      // None right now; a theme would map to its file here, e.g. { name: 'css/vendor/lib.css' }.
-      var lib = {}[document.documentElement.getAttribute('data-ui')];
-      if (lib) document.write('<link rel="stylesheet" id="ui-lib" href="' + lib + '">');
+      var t = document.documentElement.getAttribute('data-ui');
+      if (t) document.write('<link rel="stylesheet" id="theme-css" href="css/theme-' + t + '.css">');
     })();
   </script>
-  <link rel="stylesheet" href="css/site.css">
-  <link rel="stylesheet" href="css/theme-vgui.css">
-  <link rel="stylesheet" href="css/theme-midnight.css">
-  <link rel="stylesheet" href="css/theme-platinum.css">
   <script defer src="js/desktop.js"></script>
   <script defer src="js/repos.js"></script>
   <script defer src="js/guestbook.js"></script>
