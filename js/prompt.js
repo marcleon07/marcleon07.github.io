@@ -116,7 +116,7 @@
     },
     dir: {
       about: 'Lists the files here',
-      run() {
+      run(args = []) {
         const today = new Date();
         const date = today.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit' });
         print(' Volume in drive C is MARCLEON');
@@ -130,6 +130,11 @@
           print(`${p.file}  ${p.dir ? '<DIR>   ' : size.toLocaleString('en-US').padStart(8)}  ${date}  ${p.desc}`);
           if (p.dir) dirs += 1;
           else files += 1;
+        }
+        // DIR /A also shows hidden files.
+        if (args.some((a) => a.toLowerCase() === '/a')) {
+          print(`SECRET  TXT       420  ${date}  (hidden) Type TYPE SECRET.TXT`);
+          files += 1;
         }
         print(`${String(files).padStart(9)} file(s)`);
         print(`${String(dirs).padStart(9)} dir(s)     420,069 bytes free`);
@@ -298,7 +303,80 @@
     hi: { hidden: true, run() { print('hey :)'); } },
     coffee: { hidden: true, run() { print('Error 418: this computer is a teapot.'); } },
     win: { hidden: true, run() { print('You are already in it.'); } },
+
+    // Easter eggs (js/secrets.js). Hints for visitors: DIR /A, then TYPE SECRET.TXT.
+    type: {
+      hidden: true,
+      run(args) {
+        const file = (args[0] || '').toLowerCase();
+        if (!file) return print('Required parameter missing');
+        if (file === 'secret.txt' || file === 'secret') {
+          return lines([
+            'SECRET.TXT',
+            '----------',
+            'you found the hidden file. nice.',
+            '',
+            'things to try:',
+            '  CRASH      ...what could go wrong?',
+            '  MATRIX     follow the white rabbit',
+            '  PARTY      woo',
+            '  HACK       totally real hacking',
+            '  FORTUNE    ask the computer',
+            '',
+            'and outside this window:',
+            '  * poke my profile picture. a lot.',
+            '  * \u2191 \u2191 \u2193 \u2193 \u2190 \u2192 \u2190 \u2192 B A',
+          ].join('\n'));
+        }
+        const p = program(file);
+        if (p) return print(`${p.file.replace(/\s+/, '.').replace(/\s+$/, '')} is a program, not a text file. Type its name to open it.`);
+        print('File not found');
+      },
+    },
+    crash: { hidden: true, run() { secret('crash', 'Something went wrong. Which is the opposite of what was supposed to happen.'); } },
+    bsod: { hidden: true, run() { COMMANDS.crash.run(); } },
+    matrix: { hidden: true, run() { secret('matrix', 'There is no spoon.'); } },
+    party: { hidden: true, run() { secret('party', 'Woo!'); } },
+    hack: {
+      hidden: true,
+      run() {
+        const steps = [
+          'Connecting to the mainframe...',
+          'Bypassing the firewall... [##########] 100%',
+          'Downloading more RAM... done (4 MB)',
+          'Decrypting the password... "password123"',
+          'ACCESS GRANTED.',
+          'Just kidding. This is your own computer. Please don\'t hack it.',
+        ];
+        steps.forEach((text, i) => setTimeout(() => { print(text); scrollDown(); }, 450 * (i + 1)));
+      },
+    },
+    fortune: {
+      hidden: true,
+      run() {
+        const FORTUNES = [
+          'You will find a bug. It will be a feature.',
+          'A wallpaper change is in your future. Type WALLPAPER NEXT.',
+          'The guestbook is lonely. Sign it.',
+          'Today is a good day to clear your browser cache.',
+          'Someone, somewhere, is still using Internet Explorer.',
+          'Your next commit will build on the first try.',
+          'Save often. Computers can smell fear.',
+        ];
+        print(FORTUNES[Math.floor(Math.random() * FORTUNES.length)]);
+      },
+    },
+    xyzzy: { hidden: true, run() { print('Nothing happens.'); } },
+    secret: { hidden: true, run() { print('What secrets? There are no secrets here. Definitely not. Don\'t try DIR /A.'); } },
+    easter: { hidden: true, run() { COMMANDS.secret.run(); } },
   };
+
+  // Runs one of the easter eggs in js/secrets.js, or says something if they aren't there.
+  function secret(name, fallback) {
+    const s = window.marcleonSecrets;
+    if (s && s[name]) s[name]();
+    else print(fallback);
+  }
 
   function exec(line) {
     const trimmed = line.trim();

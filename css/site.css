@@ -676,3 +676,64 @@ html:not(.js) .js-only { display: none; }
 .taskbar .tray-music:not(:disabled):active { padding: 0 3px; }
 .taskbar .tray-music[hidden] { display: none; }
 .tray-music img { image-rendering: pixelated; }
+
+/* ---------- Easter eggs (js/secrets.js) ---------- */
+.secret-overlay { position: fixed; inset: 0; z-index: 5000; cursor: none; outline: none; }
+
+.secret-crash {
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #0000aa;
+  color: #fff;
+  font: 16px/1.4 "Lucida Console", "Courier New", monospace;
+}
+.secret-crash-box { max-width: 640px; }
+.secret-crash-box p { margin: 0 0 1.4em; white-space: pre-line; }
+.secret-crash-title { width: max-content; margin: 0 auto 1.4em !important; background: #aaa; color: #0000aa; font-weight: bold; white-space: pre !important; }
+.secret-crash-continue { text-align: center; }
+.secret-cursor { animation: secret-blink 1s steps(1) infinite; }
+@keyframes secret-blink { 50% { visibility: hidden; } }
+
+.secret-matrix { background: #000; }
+.secret-matrix canvas { display: block; width: 100%; height: 100%; }
+.secret-matrix-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  margin: 0;
+  padding: 4px 10px;
+  transform: translateX(-50%);
+  background: #000;
+  color: #22e04a;
+  font: bold 14px "Courier New", monospace;
+}
+
+/* .js .window places desktop windows; the pop-up opts out of that */
+.secret-toast,
+.js .window.secret-toast {
+  position: fixed;
+  top: auto;
+  left: auto;
+  right: 12px;
+  bottom: calc(var(--taskbar-h, 28px) + 12px);
+  max-height: none;
+  z-index: 4000;
+  width: 250px;
+  cursor: pointer;
+  animation: secret-pop .2s ease-out;
+}
+.secret-toast .window-body { margin: 8px; }
+@keyframes secret-pop { from { transform: translateY(12px); opacity: 0; } }
+
+body.secret-roll { animation: secret-roll 1.2s ease-in-out; overflow: hidden; }
+@keyframes secret-roll { to { transform: rotate(360deg); } }
+body.secret-party .desktop, body.secret-party .taskbar { animation: secret-party 1s linear infinite; }
+@keyframes secret-party { to { filter: hue-rotate(360deg); } }
+
+.avatar img.secret-wobble { animation: secret-wobble .5s ease-in-out; }
+@keyframes secret-wobble { 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .secret-toast, .secret-cursor { animation: none; }
+}
